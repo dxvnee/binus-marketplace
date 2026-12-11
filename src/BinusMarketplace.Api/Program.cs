@@ -1,57 +1,40 @@
-using BinusMarketplace.Api.Data;
-using BinusMarketplace.Api.Middleware;
-using DotNetEnv;
-using Microsoft.EntityFrameworkCore;
-
-// Load environment variables from the nearest .env file (searching up the directory tree).
-Env.TraversePath().Load();
+ServiceCollectionExtensions.LoadDotEnv();
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDbContext>(opt =>
-    opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+var connectionString =
+    builder.Configuration.GetConnectionString("Default")
+    ?? builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection string belum dikonfigurasi.");
 
-// Add services to the container.
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseSqlServer(connectionString));
 
-builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services
+    .AddControllers(o => o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
+    .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = ModelStateResponse.Create);
 
-var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-    ?? ["https://localhost:7001", "http://localhost:5001"];
-
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("WebClientPolicy", policy =>
-    {
-        policy.WithOrigins(allowedOrigins)
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
-    });
-});
+builder.Services
+    .AddApplicationServices()
+    .AddApiVersioningSetup()
+    .AddJwtAuth(builder.Configuration)
+    .AddClientCors(builder.Configuration)
+    .AddSwaggerWithJwt();
 
 var app = builder.Build();
 
-app.UseMiddleware<ExceptionMiddleware>();
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
-
 app.UseStaticFiles();
-app.UseCors("WebClientPolicy");
-
+app.UseCors("Client");
 app.UseAuthentication();
 app.UseAuthorization();
-
-
 app.MapControllers();
 
 app.Run();

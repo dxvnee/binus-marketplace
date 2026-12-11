@@ -1,0 +1,9 @@
+using BinusMarketplace.Api.Features.Auth;
+
+namespace BinusMarketplace.Api.Features.Auth.Services;
+
+public interface IAuthService
+{
+    Task RegisterAsync(RegisterRequest request);
+    Task<AuthResponse> LoginAsync(LoginRequest request);
+}

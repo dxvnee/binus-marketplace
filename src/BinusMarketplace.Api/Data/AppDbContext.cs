@@ -1,84 +1,79 @@
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+
 using BinusMarketplace.Api.Data.Entities;
 using Microsoft.EntityFrameworkCore;
-
+using Azure.Identity;
+using BinusMarketplace.Api.Common;
 namespace BinusMarketplace.Api.Data;
 
-public class AppDbContext : DbContext
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+    public DbSet<User> Users => Set<User>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<ProductImage> ProductImages => Set<ProductImage>();
+    public DbSet<Comment> Comments => Set<Comment>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
-    public DbSet<MsUser> MsUsers => Set<MsUser>();
-    public DbSet<MsProduct> MsProducts => Set<MsProduct>();
-    public DbSet<TrProductImage> TrProductImages => Set<TrProductImage>();
-    public DbSet<TrComment> TrComments => Set<TrComment>();
-    public DbSet<TrNotification> TrNotifications => Set<TrNotification>();
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
-        modelBuilder.Entity<MsUser>(e =>
+        builder.Properties<DateTime>().HaveConversion<UtcConverter>();
+        builder.Properties<DateTime?>().HaveConversion<NullableUtcConverter>();
+    }
+
+    protected override void OnModelCreating(ModelBuilder m)
+    {
+        m.Entity<User>(e =>
         {
-            e.HasIndex(u => u.Username).IsUnique();
-            e.Property(u => u.Username).HasMaxLength(50).IsRequired();
-            e.Property(u => u.FirstName).HasMaxLength(100).IsRequired();
-            e.Property(u => u.LastName).HasMaxLength(100).IsRequired();
-            e.Property(u => u.Gender).HasMaxLength(20).IsRequired();
-            e.Property(u => u.Phone).HasMaxLength(20).IsRequired();
-            e.Property(u => u.Address).HasMaxLength(500).IsRequired();
+            e.HasIndex(x => x.Username).IsUnique();
+            e.Property(x => x.Username).HasMaxLength(50);
+            e.Property(x => x.PasswordHash).HasMaxLength(200);
+            e.Property(x => x.FirstName).HasMaxLength(50);
+            e.Property(x => x.LastName).HasMaxLength(50);
+            e.Property(x => x.Gender).HasMaxLength(10);
+            e.Property(x => x.PhoneNumber).HasMaxLength(20);
+            e.Property(x => x.Address).HasMaxLength(255);
+            e.Property(x => x.PhotoPath).HasMaxLength(255);
         });
 
-        modelBuilder.Entity<MsProduct>(e =>
+        m.Entity<Product>(e =>
         {
-            e.Property(p => p.Name).HasMaxLength(150).IsRequired();
-            e.Property(p => p.Price).HasColumnType("decimal(18,0)");
-            e.Property(p => p.Description).HasMaxLength(2000).IsRequired();
-
-            e.HasOne(p => p.Seller)
-             .WithMany(u => u.Products)
-             .HasForeignKey(p => p.SellerId)
-             .OnDelete(DeleteBehavior.Restrict);
+            e.Property(x => x.Name).HasMaxLength(150);
+            e.Property(x => x.Price).HasColumnType("decimal(18,2)");
+            e.Property(x => x.Description).HasMaxLength(AppConstants.MaxDescriptionLength);
+            e.HasIndex(x => new { x.IsSold, x.CreatedAt });
+            e.HasOne(x => x.Seller).WithMany(u => u.Products)
+                .HasForeignKey(x => x.SellerId).OnDelete(DeleteBehavior.Restrict);
         });
 
-        modelBuilder.Entity<TrProductImage>(e =>
+        m.Entity<ProductImage>(e =>
         {
-            e.HasOne(i => i.Product)
-             .WithMany(p => p.Images)
-             .HasForeignKey(i => i.ProductId)
-             .OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.FilePath).HasMaxLength(255);
+            e.HasOne(x => x.Product).WithMany(p => p.Images)
+                .HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
         });
 
-        modelBuilder.Entity<TrComment>(e =>
+        m.Entity<Comment>(e =>
         {
-            e.Property(c => c.Content).HasMaxLength(500).IsRequired();
-
-            e.HasOne(c => c.Product)
-             .WithMany(p => p.Comments)
-             .HasForeignKey(c => c.ProductId)
-             .OnDelete(DeleteBehavior.Cascade);
-
-            e.HasOne(c => c.User)
-             .WithMany(u => u.Comments)
-             .HasForeignKey(c => c.UserId)
-             .OnDelete(DeleteBehavior.Restrict);
+            e.Property(x => x.Text).HasMaxLength(AppConstants.MaxCommentLength);
+            e.HasOne(x => x.Product).WithMany(p => p.Comments)
+                .HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.User).WithMany()
+                .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         });
 
-        modelBuilder.Entity<TrNotification>(e =>
+        m.Entity<Notification>(e =>
         {
-            e.Property(n => n.MessagePreview).HasMaxLength(200).IsRequired();
-
-            e.HasOne(n => n.Recipient)
-             .WithMany()
-             .HasForeignKey(n => n.RecipientId)
-             .OnDelete(DeleteBehavior.Restrict);
-
-            e.HasOne(n => n.Sender)
-             .WithMany()
-             .HasForeignKey(n => n.SenderId)
-             .OnDelete(DeleteBehavior.Restrict);
-
-            e.HasOne(n => n.Product)
-             .WithMany()
-             .HasForeignKey(n => n.ProductId)
-             .OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.MessagePreview).HasMaxLength(200);
+            e.HasIndex(x => new { x.RecipientId, x.CreatedAt });
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.RecipientId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Sender).WithMany().HasForeignKey(x => x.SenderId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
         });
     }
+
+    private class UtcConverter() : ValueConverter<DateTime, DateTime>(
+        v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+
+    private class NullableUtcConverter() : ValueConverter<DateTime?, DateTime?>(
+        v => v, v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
 }

@@ -1,0 +1,14 @@
+global using BinusMarketplace.Api.Common;
+global using BinusMarketplace.Api.Data;
+global using BinusMarketplace.Api.Dtos;
+global using BinusMarketplace.Api.Infrastructure;
+global using BinusMarketplace.Api.Features.Auth.Services;
+global using BinusMarketplace.Api.Features.Comments.Services;
+global using BinusMarketplace.Api.Features.Notifications.Services;
+global using BinusMarketplace.Api.Features.Products.Services;
+global using BinusMarketplace.Api.Features.Profile.Services;
+global using Microsoft.EntityFrameworkCore;
+global using BinusMarketplace.Api.Extensions;
+global using BinusMarketplace.Api.Middleware;
+global using DotNetEnv;
+global using Asp.Versioning;
