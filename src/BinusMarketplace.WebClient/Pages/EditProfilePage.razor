@@ -1,0 +1,203 @@
+@attribute [Route(Routes.Profile)]
+@attribute [Authorize]
+@inject IProfileService Profiles
+@inject IAuthSession Session
+@inject IToastService Toast
+
+<PageTitle>Edit Profile - Binus Marketplace</PageTitle>
+
+<div class="page">
+    <a class="btn btn-outline btn-sm" href="@Routes.Home">&larr; Back to Home</a>
+
+    @if (_loading)
+    {
+        <p class="muted">Memuat...</p>
+    }
+    else if (_loadError is not null)
+    {
+        <p class="page-error">@_loadError</p>
+    }
+    else
+    {
+        <div class="panel form-panel">
+            <h1 class="panel-title">Edit Profile</h1>
+
+            <div class="profile-photo">
+                <SafeImage Src="@_photoUrl" Alt="Profile photo" CssClass="profile-avatar" />
+                <div>
+                    <label class="btn btn-outline btn-sm">
+                        Change Photo
+                        <InputFile OnChange="UploadPhotoAsync" accept=".jpg,.jpeg,.png" class="visually-hidden" />
+                    </label>
+                    <div class="hint">Format: JPG, PNG. Max size: 2MB.</div>
+                    <FieldError Message="@_photoError" />
+                </div>
+            </div>
+
+            @* ---------- Form profil (terpisah dari form sandi) ---------- *@
+            <form @onsubmit="SaveProfileAsync" novalidate>
+                <h2 class="form-section">Personal Information</h2>
+
+                <div class="field">
+                    <label for="username">Username <span class="required-note">* Cannot be changed</span></label>
+                    <input id="username" class="input" type="text" value="@_username" disabled />
+                </div>
+
+                <div class="row">
+                    <div class="field">
+                        <label for="firstName">First Name</label>
+                        <input id="firstName" class="input @_profileErrors.InvalidClass(nameof(ProfileForm.FirstName))" type="text" @bind="_profile.FirstName" />
+                        <FieldError Message="@_profileErrors[nameof(ProfileForm.FirstName)]" />
+                    </div>
+                    <div class="field">
+                        <label for="lastName">Last Name</label>
+                        <input id="lastName" class="input" type="text" @bind="_profile.LastName" />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="phone">Phone Number</label>
+                    <input id="phone" class="input @_profileErrors.InvalidClass(nameof(ProfileForm.PhoneNumber))" type="text" inputmode="numeric" @bind="_profile.PhoneNumber" />
+                    <FieldError Message="@_profileErrors[nameof(ProfileForm.PhoneNumber)]" />
+                </div>
+
+                <div class="field">
+                    <label for="address">Address</label>
+                    <textarea id="address" class="input @_profileErrors.InvalidClass(nameof(ProfileForm.Address))" rows="3" @bind="_profile.Address"></textarea>
+                    <FieldError Message="@_profileErrors[nameof(ProfileForm.Address)]" />
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" disabled="@_savingProfile">Save Profile Changes</button>
+            </form>
+
+            @* ---------- Form sandi ---------- *@
+            <form @onsubmit="ChangePasswordAsync" novalidate>
+                <h2 class="form-section">Reset Password</h2>
+
+                <div class="field">
+                    <label for="currentPassword">Current Password</label>
+                    <input id="currentPassword" class="input @_passwordErrors.InvalidClass(nameof(PasswordForm.CurrentPassword))" type="password"
+                           placeholder="Enter your current password" autocomplete="current-password" @bind="_password.CurrentPassword" />
+                    <FieldError Message="@_passwordErrors[nameof(PasswordForm.CurrentPassword)]" />
+                </div>
+
+                <div class="field">
+                    <label for="newPassword">New Password</label>
+                    <input id="newPassword" class="input @_passwordErrors.InvalidClass(nameof(PasswordForm.NewPassword))" type="password"
+                           placeholder="Enter new password" autocomplete="new-password" @bind="_password.NewPassword" />
+                    <FieldError Message="@_passwordErrors[nameof(PasswordForm.NewPassword)]" />
+                </div>
+
+                <div class="field">
+                    <label for="confirmNewPassword">Confirm New Password</label>
+                    <input id="confirmNewPassword" class="input @_passwordErrors.InvalidClass(nameof(PasswordForm.ConfirmNewPassword))" type="password"
+                           placeholder="Re-type new password" autocomplete="new-password" @bind="_password.ConfirmNewPassword" />
+                    <FieldError Message="@_passwordErrors[nameof(PasswordForm.ConfirmNewPassword)]" />
+                </div>
+
+                <FieldError Message="@_passwordApiError" />
+                <button type="submit" class="btn btn-dark btn-block" disabled="@_savingPassword">Update Password</button>
+            </form>
+        </div>
+    }
+</div>
+
+@code {
+    private ProfileForm _profile = new();
+    private readonly PasswordForm _password = new();
+    private FieldErrors _profileErrors = new();
+    private FieldErrors _passwordErrors = new();
+    private string? _passwordApiError;
+    private string? _photoError;
+    private string? _photoUrl;
+    private string _username = "";
+    private string? _loadError;
+    private bool _loading = true;
+    private bool _savingProfile;
+    private bool _savingPassword;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var data = await Profiles.GetAsync();
+            _username = data.Username;
+            _photoUrl = data.PhotoUrl;
+            _profile = ProfileForm.From(data);
+        }
+        catch (ApiException ex)
+        {
+            _loadError = ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task UploadPhotoAsync(InputFileChangeEventArgs e)
+    {
+        _photoError = ImageRules.Validate(e.File, AppRules.MaxProfilePhotoBytes);
+        if (_photoError is not null) return;
+
+        try
+        {
+            var photo = await BrowserFiles.ReadAsync(e.File, AppRules.MaxProfilePhotoBytes);
+            _photoUrl = await Profiles.UploadPhotoAsync(photo);
+            await Session.UpdatePhotoAsync(_photoUrl);
+            Toast.Success("Foto profil berhasil diperbarui");
+        }
+        catch (ApiException ex)
+        {
+            Toast.Error(ex.Message);
+        }
+    }
+
+    private async Task SaveProfileAsync()
+    {
+        _profileErrors = _profile.Validate();
+        if (!_profileErrors.IsValid) return;
+
+        _savingProfile = true;
+        try
+        {
+            await Profiles.UpdateAsync(_profile.ToRequest());
+            Toast.Success("Profil berhasil disimpan");
+        }
+        catch (ApiException ex)
+        {
+            Toast.Error(ex.Message);
+        }
+        finally
+        {
+            _savingProfile = false;
+        }
+    }
+
+    private async Task ChangePasswordAsync()
+    {
+        _passwordApiError = null;
+        _passwordErrors = _password.Validate();
+        if (!_passwordErrors.IsValid) return;
+
+        _savingPassword = true;
+        try
+        {
+            await Profiles.ChangePasswordAsync(_password.ToRequest());
+            _password.CurrentPassword = _password.NewPassword = _password.ConfirmNewPassword = "";
+            Toast.Success("Password berhasil diperbarui");
+        }
+        catch (ApiException ex) when (ex.Status == 400)
+        {
+            _passwordApiError = ex.Message;
+        }
+        catch (ApiException ex)
+        {
+            Toast.Error(ex.Message);
+        }
+        finally
+        {
+            _savingPassword = false;
+        }
+    }
+}

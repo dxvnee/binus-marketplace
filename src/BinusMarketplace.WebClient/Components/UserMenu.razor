@@ -1,0 +1,28 @@
+@implements IDisposable
+@inject IAuthService Auth
+@inject IAuthSession Session
+@inject NavigationManager Nav
+
+<Dropdown PanelClass="menu-panel">
+    <Trigger>
+        <SafeImage Src="@Session.Current?.PhotoUrl" Alt="Profile" CssClass="avatar" />
+    </Trigger>
+    <ChildContent>
+        <a class="menu-item" href="@Routes.Profile">Edit Profile</a>
+        <button type="button" class="menu-item" @onclick="LogoutAsync">Logout</button>
+    </ChildContent>
+</Dropdown>
+
+@code {
+    protected override void OnInitialized() => Session.Changed += OnSessionChanged;
+
+    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task LogoutAsync()
+    {
+        await Auth.LogoutAsync();
+        Nav.NavigateTo(Routes.Login);
+    }
+
+    public void Dispose() => Session.Changed -= OnSessionChanged;
+}

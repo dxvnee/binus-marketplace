@@ -1,0 +1,103 @@
+@attribute [Route(Routes.CreateListing)]
+@attribute [Authorize]
+@inject IProductService Products
+@inject IToastService Toast
+@inject NavigationManager Nav
+
+<PageTitle>Create Listing - Binus Marketplace</PageTitle>
+
+<div class="page">
+    <a class="btn btn-outline btn-sm" href="@Routes.Home">&larr; Cancel</a>
+
+    <div class="panel form-panel">
+        <h1 class="panel-title">Create New Listing</h1>
+
+        <form @onsubmit="SubmitAsync" novalidate>
+            <div class="field">
+                <label for="photos">Upload Photos (Min 1, Max 10)</label>
+                <InputFile id="photos" class="input" OnChange="OnPhotosSelected" accept=".jpg,.jpeg,.png" multiple />
+                <div class="hint">Format: JPG, PNG</div>
+                <FieldError Message="@_errors[ProductForm.PhotosField]" />
+            </div>
+
+            <div class="field">
+                <label for="name">Item Name</label>
+                <input id="name" class="input @_errors.InvalidClass(nameof(ProductForm.Name))" type="text"
+                       placeholder="e.g. Mechanical Keyboard" @bind="_form.Name" />
+                <FieldError Message="@_errors[nameof(ProductForm.Name)]" />
+            </div>
+
+            <div class="field">
+                <label for="price">Price (IDR)</label>
+                <input id="price" class="input @_errors.InvalidClass(nameof(ProductForm.PriceText))" type="text" inputmode="numeric"
+                       placeholder="0.00" @bind="_form.PriceText" />
+                <FieldError Message="@_errors[nameof(ProductForm.PriceText)]" />
+            </div>
+
+            <div class="field">
+                <label for="description">Description</label>
+                <textarea id="description" class="input @_errors.InvalidClass(nameof(ProductForm.Description))" rows="5"
+                          maxlength="@AppRules.MaxDescriptionLength"
+                          placeholder="Describe the item's condition, features, etc." @bind="_form.Description"></textarea>
+                <FieldError Message="@_errors[nameof(ProductForm.Description)]" />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" disabled="@_busy">@(_busy ? "Submitting..." : "Submit Listing")</button>
+        </form>
+    </div>
+</div>
+
+@code {
+    private readonly ProductForm _form = new();
+    private List<UploadFile> _photos = [];
+    private FieldErrors _errors = new();
+    private bool _busy;
+
+    private async Task OnPhotosSelected(InputFileChangeEventArgs e)
+    {
+        _photos = [];
+
+        if (e.FileCount > AppRules.MaxProductImages)
+        {
+            _errors.Set(ProductForm.PhotosField, $"Maksimal {AppRules.MaxProductImages} foto");
+            return;
+        }
+
+        var files = e.GetMultipleFiles(e.FileCount);
+        var problem = files.Select(f => ImageRules.Validate(f, AppRules.MaxProductImageBytes)).FirstOrDefault(p => p is not null);
+        if (problem is not null)
+        {
+            _errors.Set(ProductForm.PhotosField, problem);
+            return;
+        }
+
+        foreach (var file in files) _photos.Add(await BrowserFiles.ReadAsync(file, AppRules.MaxProductImageBytes));
+        _errors.Set(ProductForm.PhotosField, null);
+    }
+
+    private async Task SubmitAsync()
+    {
+        _errors = _form.Validate(_photos.Count);
+        if (!_errors.IsValid) return;
+
+        _busy = true;
+        try
+        {
+            await Products.CreateAsync(_form.ToInput(), _photos);
+            Toast.Success("Produk berhasil ditambahkan");
+            Nav.NavigateTo(Routes.Home);
+        }
+        catch (ApiException ex) when (ex.IsConnectionLost)
+        {
+            Toast.Error(Messages.UploadConnectionLost);
+        }
+        catch (ApiException ex)
+        {
+            Toast.Error(ex.Message);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

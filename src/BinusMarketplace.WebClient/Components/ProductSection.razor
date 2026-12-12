@@ -1,0 +1,69 @@
+<section class="section">
+    <div class="section-head">
+        <h2>@Title</h2>
+        @Actions
+    </div>
+
+    <input class="search" type="text" placeholder="@SearchPlaceholder"
+           @bind="_search" @bind:event="oninput" @onkeydown="OnKeyDown" />
+
+    @if (_loading)
+    {
+        <p class="muted">Memuat...</p>
+    }
+    else if (_error is not null)
+    {
+        <p class="field-error">@_error</p>
+    }
+    else if (_result is { Items.Count: > 0 })
+    {
+        <div class="grid">
+            @foreach (var product in _result.Items)
+            {
+                <ProductCard @key="product.Id" Product="product" />
+            }
+        </div>
+    }
+    else
+    {
+        <p class="muted">Tidak ada produk.</p>
+    }
+
+    <Pager Page="_result?.Page ?? 1" TotalPages="_result?.TotalPages ?? 0" OnPageChanged="LoadAsync" />
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string SearchPlaceholder { get; set; } = "Search...";
+    [Parameter, EditorRequired] public Func<ProductQuery, Task<PagedResult<ProductListItem>>> Loader { get; set; } = default!;
+    [Parameter] public RenderFragment? Actions { get; set; }
+
+    private string _search = "";
+    private PagedResult<ProductListItem>? _result;
+    private bool _loading;
+    private string? _error;
+
+    protected override Task OnInitializedAsync() => LoadAsync(1);
+
+    // Hanya grid seksi ini yang dimuat ulang (perilaku SPA), bukan seluruh halaman.
+    private async Task LoadAsync(int page)
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            // Pencarian kosong = semua data (API membatasi maksimal 30 teratas).
+            _result = await Loader(new ProductQuery((_search ?? "").Trim(), page, AppRules.ProductPageSize));
+        }
+        catch (ApiException ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private Task OnKeyDown(KeyboardEventArgs e) => e.Key == "Enter" ? LoadAsync(1) : Task.CompletedTask;
+}

@@ -1,0 +1,29 @@
+@inject AssetUrl Assets
+
+@if (string.IsNullOrWhiteSpace(Src) || _failed)
+{
+    <div class="img-fallback @CssClass" role="img" aria-label="@Alt"></div>
+}
+else
+{
+    <img class="@CssClass" src="@Assets.Resolve(Src)" alt="@Alt" @onerror="OnError" />
+}
+
+@code {
+    [Parameter] public string? Src { get; set; }
+    [Parameter] public string Alt { get; set; } = "";
+    [Parameter] public string? CssClass { get; set; }
+
+    private string? _lastSrc;
+    private bool _failed;
+
+    protected override void OnParametersSet()
+    {
+        if (Src == _lastSrc) return;
+        _lastSrc = Src;
+        _failed = false;
+    }
+
+    // Gambar rusak -> ganti placeholder abu-abu supaya layout kartu tidak hancur.
+    private void OnError() => _failed = true;
+}

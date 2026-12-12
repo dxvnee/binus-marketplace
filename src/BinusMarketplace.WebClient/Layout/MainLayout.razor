@@ -1,16 +1,12 @@
-﻿@inherits LayoutComponentBase
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
+@inherits LayoutComponentBase
+
+<header class="app-header">
+    <a class="brand" href="@Routes.Home"><span class="brand-logo">BM</span><span class="brand-name">Binus Marketplace</span></a>
+    <div class="header-actions">
+        <NotificationBell />
+        <UserMenu />
     </div>
-
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
-</div>
+</header>
+<main class="app-main">
+    @Body
+</main>

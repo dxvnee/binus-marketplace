@@ -1,0 +1,60 @@
+@inject INotificationService Notifications
+
+<Dropdown PanelClass="notif-panel" OnOpened="() => RefreshAsync(markAsRead: true)">
+    <Trigger>
+        <svg class="bell" viewBox="0 0 24 24" aria-label="Notifications" role="img">
+            <path d="M12 2a6 6 0 0 0-6 6v4l-2 3v1h16v-1l-2-3V8a6 6 0 0 0-6-6zm0 20a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22z" />
+        </svg>
+        @if (_unread > 0)
+        {
+            <span class="badge">@_unread</span>
+        }
+    </Trigger>
+    <ChildContent>
+        <div class="notif-title">Notifications</div>
+        @if (_items.Count == 0)
+        {
+            <div class="notif-empty">Belum ada notifikasi</div>
+        }
+        @foreach (var item in _items)
+        {
+            <a class="notif-item @(item.IsRead ? "" : "unread")" href="@Routes.Product(item.ProductId)">
+                <SafeImage Src="@item.SenderPhotoUrl" Alt="@item.SenderName" CssClass="notif-avatar" />
+                <div class="notif-body">
+                    <div class="notif-top">
+                        <strong>@item.SenderName</strong>
+                        <span class="notif-time">@RelativeTime.Format(item.CreatedAt)</span>
+                    </div>
+                    <div class="notif-msg">@item.MessagePreview</div>
+                </div>
+            </a>
+        }
+    </ChildContent>
+</Dropdown>
+
+@code {
+    private List<NotificationItem> _items = [];
+    private int _unread;
+
+    protected override Task OnInitializedAsync() => RefreshAsync(markAsRead: false);
+
+    private async Task RefreshAsync(bool markAsRead)
+    {
+        try
+        {
+            var list = await Notifications.GetAsync();
+            _items = list.Items;
+            _unread = list.UnreadCount;
+
+            if (markAsRead && _unread > 0)
+            {
+                await Notifications.MarkAllReadAsync();
+                _unread = 0;
+            }
+        }
+        catch (ApiException)
+        {
+            // Notifikasi bersifat pelengkap: gagal memuat tidak boleh mengganggu halaman.
+        }
+    }
+}

@@ -1,0 +1,24 @@
+<div class="gallery">
+    <SafeImage Src="@Current?.Url" Alt="Product image" CssClass="gallery-main" />
+
+    @if (Images.Count > 1)
+    {
+        <div class="gallery-thumbs">
+            @for (var i = 0; i < Images.Count; i++)
+            {
+                var index = i;
+                <button type="button" class="thumb-btn @(index == _selected ? "active" : "")" aria-label="Foto @(index + 1)" @onclick="() => _selected = index">
+                    <SafeImage Src="@Images[index].Url" CssClass="thumb-img" />
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public List<ProductImage> Images { get; set; } = [];
+
+    private int _selected;
+
+    private ProductImage? Current => _selected < Images.Count ? Images[_selected] : Images.FirstOrDefault();
+}

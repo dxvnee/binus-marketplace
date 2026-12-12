@@ -1,0 +1,76 @@
+@attribute [Route(Routes.Login)]
+@layout AuthLayout
+@inject IAuthService Auth
+@inject IAuthSession Session
+@inject IToastService Toast
+@inject NavigationManager Nav
+
+<PageTitle>Login - Binus Marketplace</PageTitle>
+
+<div class="auth-card">
+    <h1 class="auth-title">Login to BM</h1>
+
+    <form @onsubmit="LoginAsync" novalidate>
+        <div class="field">
+            <label for="username">Username</label>
+            <input id="username" class="input @_errors.InvalidClass(nameof(LoginForm.Username))" type="text"
+                   placeholder="Enter username" autocomplete="username" @bind="_form.Username" />
+            <FieldError Message="@_errors[nameof(LoginForm.Username)]" />
+        </div>
+
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" class="input @_errors.InvalidClass(nameof(LoginForm.Password))" type="password"
+                   placeholder="Enter password" autocomplete="current-password" @bind="_form.Password" />
+            <FieldError Message="@_errors[nameof(LoginForm.Password)]" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" disabled="@_busy">Login</button>
+    </form>
+
+    <div class="divider">or</div>
+
+    @* Murni navigasi: berada di luar <form> sehingga tidak memicu validasi login. *@
+    <a class="btn btn-outline btn-block" href="@Routes.Register">Register New Account</a>
+</div>
+
+@code {
+    private readonly LoginForm _form = new();
+    private FieldErrors _errors = new();
+    private bool _busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Session.InitializeAsync();
+        if (Session.Current is { IsExpired: false }) Nav.NavigateTo(Routes.Home);
+    }
+
+    private async Task LoginAsync()
+    {
+        _form.Sanitize();
+        _errors = _form.Validate();
+        if (!_errors.IsValid) return;
+
+        _busy = true;
+        try
+        {
+            await Auth.LoginAsync(_form.Username, _form.Password);
+            Nav.NavigateTo(Routes.Home);
+        }
+        catch (ApiException ex)
+        {
+            Toast.Error(ToMessage(ex));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static string ToMessage(ApiException ex) => ex.Status switch
+    {
+        401 => Messages.InvalidCredentials,
+        429 => Messages.TooManyAttempts,
+        _ => ex.Message
+    };
+}

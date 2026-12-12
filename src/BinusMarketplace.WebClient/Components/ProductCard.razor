@@ -1,0 +1,15 @@
+<a class="card" href="@Routes.Product(Product.Id)">
+    <div class="card-thumb">
+        <SafeImage Src="@Product.ThumbnailUrl" Alt="@Product.Name" CssClass="card-img" />
+        @if (Product.IsSold)
+        {
+            <span class="badge-sold">SOLD</span>
+        }
+    </div>
+    <div class="card-title" title="@Product.Name">@Product.Name</div>
+    <div class="card-price">@CurrencyFormatter.Format(Product.Price)</div>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public ProductListItem Product { get; set; } = default!;
+}

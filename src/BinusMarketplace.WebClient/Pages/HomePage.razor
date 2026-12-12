@@ -1,0 +1,15 @@
+@attribute [Route(Routes.Home)]
+@attribute [Authorize]
+@inject IProductService Products
+
+<PageTitle>Binus Marketplace</PageTitle>
+
+<div class="page">
+    <ProductSection Title="My Listings" SearchPlaceholder="Search in My Listings..." Loader="Products.GetMineAsync">
+        <Actions>
+            <a class="btn btn-primary btn-sm" href="@Routes.CreateListing">+ Create Listing</a>
+        </Actions>
+    </ProductSection>
+
+    <ProductSection Title="Marketplace" SearchPlaceholder="Search items in Marketplace..." Loader="Products.GetMarketplaceAsync" />
+</div>

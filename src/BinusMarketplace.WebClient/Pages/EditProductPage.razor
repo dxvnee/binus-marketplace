@@ -1,0 +1,123 @@
+@attribute [Route(Routes.EditProductTemplate)]
+@attribute [Authorize]
+@inject IProductService Products
+@inject IToastService Toast
+@inject NavigationManager Nav
+
+<PageTitle>Edit Product - Binus Marketplace</PageTitle>
+
+<div class="page">
+    <a class="btn btn-outline btn-sm" href="@Routes.Home">&larr; Back to My Listings</a>
+
+    @if (_loading)
+    {
+        <p class="muted">Memuat...</p>
+    }
+    else if (_loadError is not null)
+    {
+        <p class="page-error">@_loadError</p>
+    }
+    else
+    {
+        <div class="panel form-panel">
+            <h1 class="panel-title">Edit Product Information</h1>
+
+            <form @onsubmit="SaveAsync" novalidate>
+                <div class="field">
+                    <label>Manage Photos (Max 10)</label>
+                    <PhotoManager Photos="_photos" Error="@_errors[ProductForm.PhotosField]" OnError="OnPhotoError" />
+                </div>
+
+                <div class="field">
+                    <label for="name">Item Name</label>
+                    <input id="name" class="input @_errors.InvalidClass(nameof(ProductForm.Name))" type="text" @bind="_form.Name" />
+                    <FieldError Message="@_errors[nameof(ProductForm.Name)]" />
+                </div>
+
+                <div class="field">
+                    <label for="price">Price (IDR)</label>
+                    <input id="price" class="input @_errors.InvalidClass(nameof(ProductForm.PriceText))" type="text" inputmode="numeric" @bind="_form.PriceText" />
+                    <FieldError Message="@_errors[nameof(ProductForm.PriceText)]" />
+                </div>
+
+                <div class="field">
+                    <label for="description">Description</label>
+                    <textarea id="description" class="input @_errors.InvalidClass(nameof(ProductForm.Description))" rows="8"
+                              maxlength="@AppRules.MaxDescriptionLength" @bind="_form.Description"></textarea>
+                    <FieldError Message="@_errors[nameof(ProductForm.Description)]" />
+                </div>
+
+                <div class="row">
+                    <button type="submit" class="btn btn-primary btn-block" disabled="@_busy">@(_busy ? "Saving..." : "Save Changes")</button>
+                    <a class="btn btn-outline btn-block" href="@Routes.Product(Id)">Cancel</a>
+                </div>
+            </form>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private ProductForm _form = new();
+    private List<PhotoItem> _photos = [];
+    private FieldErrors _errors = new();
+    private string? _loadError;
+    private bool _loading = true;
+    private bool _busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var product = await Products.GetAsync(Id);
+            if (!product.IsOwner)
+            {
+                _loadError = Messages.Forbidden;
+                return;
+            }
+
+            _form = ProductForm.From(product);
+            _photos = product.Images.Select(i => new PhotoItem { ExistingId = i.Id, PreviewUrl = i.Url }).ToList();
+        }
+        catch (ApiException ex)
+        {
+            _loadError = ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void OnPhotoError(string? message) => _errors.Set(ProductForm.PhotosField, message);
+
+    private async Task SaveAsync()
+    {
+        _errors = _form.Validate(_photos.Count);
+        if (!_errors.IsValid) return;
+
+        _busy = true;
+        try
+        {
+            var keep = _photos.Where(p => p.ExistingId.HasValue).Select(p => p.ExistingId!.Value);
+            var added = _photos.Where(p => p.File is not null).Select(p => p.File!);
+
+            await Products.UpdateAsync(Id, _form.ToInput(), keep, added);
+            Toast.Success("Perubahan berhasil disimpan");
+            Nav.NavigateTo(Routes.Product(Id));
+        }
+        catch (ApiException ex) when (ex.IsConnectionLost)
+        {
+            Toast.Error(Messages.UploadConnectionLost);
+        }
+        catch (ApiException ex)
+        {
+            Toast.Error(ex.Message);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

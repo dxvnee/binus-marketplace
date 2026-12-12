@@ -1,0 +1,59 @@
+<div class="photo-grid">
+    @foreach (var photo in Photos)
+    {
+        var current = photo;
+        <div class="photo-tile">
+            <SafeImage Src="@current.PreviewUrl" Alt="Product photo" CssClass="photo-img" />
+            <button type="button" class="photo-remove" aria-label="Hapus foto" @onclick="() => RemoveAsync(current)">&times;</button>
+        </div>
+    }
+
+    @if (Photos.Count < AppRules.MaxProductImages)
+    {
+        <label class="photo-add">
+            + Add Photo
+            <InputFile OnChange="AddAsync" accept=".jpg,.jpeg,.png" multiple class="visually-hidden" />
+        </label>
+    }
+</div>
+<p class="hint">Click the X to delete a photo, or click "+ Add Photo" to upload more.</p>
+<FieldError Message="@Error" />
+
+@code {
+    [Parameter, EditorRequired] public List<PhotoItem> Photos { get; set; } = [];
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback<string?> OnError { get; set; }
+
+    private Task RemoveAsync(PhotoItem photo)
+    {
+        Photos.Remove(photo);
+        return OnError.InvokeAsync(null);
+    }
+
+    private async Task AddAsync(InputFileChangeEventArgs e)
+    {
+        if (Photos.Count + e.FileCount > AppRules.MaxProductImages)
+        {
+            await OnError.InvokeAsync($"Maksimal {AppRules.MaxProductImages} foto");
+            return;
+        }
+
+        var files = e.GetMultipleFiles(e.FileCount);
+        var problem = files.Select(f => ImageRules.Validate(f, AppRules.MaxProductImageBytes)).FirstOrDefault(p => p is not null);
+        if (problem is not null)
+        {
+            await OnError.InvokeAsync(problem);
+            return;
+        }
+
+        foreach (var file in files)
+        {
+            Photos.Add(new PhotoItem
+            {
+                PreviewUrl = await BrowserFiles.PreviewAsync(file),
+                File = await BrowserFiles.ReadAsync(file, AppRules.MaxProductImageBytes)
+            });
+        }
+        await OnError.InvokeAsync(null);
+    }
+}

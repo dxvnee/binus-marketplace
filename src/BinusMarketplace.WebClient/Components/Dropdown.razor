@@ -1,0 +1,42 @@
+@implements IDisposable
+@inject NavigationManager Nav
+
+<div class="dropdown">
+    <button type="button" class="dropdown-trigger" aria-haspopup="true" aria-expanded="@_open" @onclick="ToggleAsync">
+        @Trigger
+    </button>
+    @if (_open)
+    {
+        <div class="dropdown-backdrop" @onclick="Close"></div>
+        <div class="dropdown-panel @PanelClass">@ChildContent</div>
+    }
+</div>
+
+@code {
+    [Parameter] public RenderFragment? Trigger { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? PanelClass { get; set; }
+    [Parameter] public EventCallback OnOpened { get; set; }
+
+    private bool _open;
+
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+
+    private async Task ToggleAsync()
+    {
+        _open = !_open;
+        if (_open) await OnOpened.InvokeAsync();
+    }
+
+    private void Close() => _open = false;
+
+    // Panel menutup sendiri setiap kali pengguna berpindah halaman.
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        if (!_open) return;
+        _open = false;
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

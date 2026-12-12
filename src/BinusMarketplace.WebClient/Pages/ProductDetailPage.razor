@@ -1,0 +1,133 @@
+@attribute [Route(Routes.ProductTemplate)]
+@attribute [Authorize]
+@inject IProductService Products
+@inject IToastService Toast
+@inject NavigationManager Nav
+
+<PageTitle>@(_product?.Name ?? "Product") - Binus Marketplace</PageTitle>
+
+<div class="page page-narrow">
+    @if (_loading)
+    {
+        <p class="muted">Memuat...</p>
+    }
+    else if (_product is null)
+    {
+        <a class="btn btn-outline btn-sm" href="@Routes.Home">&larr; Back to Marketplace</a>
+        <p class="page-error">@_error</p>
+    }
+    else
+    {
+        <div class="toolbar">
+            <a class="btn btn-outline btn-sm" href="@Routes.Home">&larr; @(_product.IsOwner ? "Back to My Listings" : "Back to Marketplace")</a>
+
+            @if (_product.IsOwner)
+            {
+                <div class="toolbar-actions">
+                    @if (!_product.IsSold)
+                    {
+                        <button type="button" class="btn btn-success btn-sm" @onclick="() => _pending = OwnerAction.MarkSold">Mark as Sold</button>
+                    }
+                    <button type="button" class="btn btn-danger btn-sm" @onclick="() => _pending = OwnerAction.Delete">Delete Product</button>
+                </div>
+            }
+        </div>
+
+        <div class="panel">
+            @if (_product.IsOwner)
+            {
+                <div class="panel-actions">
+                    <a class="btn btn-outline btn-sm" href="@Routes.EditProduct(_product.Id)">Edit Product</a>
+                </div>
+            }
+
+            <ImageGallery @key="_product.Id" Images="_product.Images" />
+
+            <h1 class="product-title">@_product.Name @(_product.IsSold ? "(SOLD)" : "")</h1>
+            <div class="product-price">@CurrencyFormatter.Format(_product.Price)</div>
+            <p class="product-desc">@_product.Description</p>
+
+            @if (_product.Seller is { } seller)
+            {
+                <div class="seller">
+                    <SafeImage Src="@seller.PhotoUrl" Alt="@seller.Name" CssClass="seller-avatar" />
+                    <div>
+                        <div class="seller-name">@seller.Name</div>
+                        <div class="seller-active">@(seller.LastActiveAt is { } active ? $"Active {RelativeTime.Format(active)}" : "Belum pernah aktif")</div>
+                    </div>
+                </div>
+            }
+
+            <CommentSection @key="_product.Id" ProductId="_product.Id" IsOwner="_product.IsOwner" />
+        </div>
+    }
+</div>
+
+<ConfirmModal Visible="_pending != OwnerAction.None" Busy="_busy" Danger="_pending == OwnerAction.Delete"
+              Title="@ConfirmTitle" Message="@ConfirmMessage" ConfirmText="@ConfirmTitle"
+              OnConfirm="ConfirmAsync" OnCancel="() => _pending = OwnerAction.None" />
+
+@code {
+    private enum OwnerAction { None, MarkSold, Delete }
+
+    [Parameter] public int Id { get; set; }
+
+    private ProductDetail? _product;
+    private string? _error;
+    private bool _loading = true;
+    private bool _busy;
+    private int _loadedId;
+    private OwnerAction _pending;
+
+    private string ConfirmTitle => _pending == OwnerAction.Delete ? "Delete Product" : "Mark as Sold";
+    private string ConfirmMessage => _pending == OwnerAction.Delete
+        ? "Produk akan dihapus permanen. Lanjutkan?"
+        : "Produk akan ditandai terjual dan tidak lagi tampil di marketplace. Lanjutkan?";
+
+    // Dipanggil juga saat berpindah dari satu produk ke produk lain (mis. lewat notifikasi).
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id == _loadedId) return;
+        _loadedId = Id;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        _product = null;
+        try { _product = await Products.GetAsync(Id); }
+        catch (ApiException ex) { _error = ex.Message; }
+        finally { _loading = false; }
+    }
+
+    private async Task ConfirmAsync()
+    {
+        _busy = true;
+        try
+        {
+            if (_pending == OwnerAction.Delete)
+            {
+                await Products.DeleteAsync(Id);
+                Toast.Success("Produk berhasil dihapus");
+            }
+            else
+            {
+                await Products.MarkAsSoldAsync(Id);
+                Toast.Success("Produk ditandai sebagai terjual");
+            }
+            _pending = OwnerAction.None;
+            Nav.NavigateTo(Routes.Home);
+        }
+        catch (ApiException ex)
+        {
+            _pending = OwnerAction.None;
+            Toast.Error(ex.Message);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

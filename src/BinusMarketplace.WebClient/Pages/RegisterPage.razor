@@ -1,0 +1,114 @@
+@attribute [Route(Routes.Register)]
+@layout AuthLayout
+@inject IAuthService Auth
+@inject IToastService Toast
+@inject NavigationManager Nav
+
+<PageTitle>Register - Binus Marketplace</PageTitle>
+
+<div class="auth-card auth-card-wide">
+    <h1 class="auth-title">Register Account</h1>
+
+    <form @onsubmit="RegisterAsync" novalidate>
+        <div class="field">
+            <label for="username">Username</label>
+            <input id="username" class="input @_errors.InvalidClass(nameof(RegisterForm.Username))" type="text" autocomplete="username" @bind="_form.Username" />
+            <FieldError Message="@_errors[nameof(RegisterForm.Username)]" />
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label for="firstName">First Name</label>
+                <input id="firstName" class="input @_errors.InvalidClass(nameof(RegisterForm.FirstName))" type="text" @bind="_form.FirstName" />
+                <FieldError Message="@_errors[nameof(RegisterForm.FirstName)]" />
+            </div>
+            <div class="field">
+                <label for="lastName">Last Name</label>
+                <input id="lastName" class="input @_errors.InvalidClass(nameof(RegisterForm.LastName))" type="text" @bind="_form.LastName" />
+                <FieldError Message="@_errors[nameof(RegisterForm.LastName)]" />
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" class="input @_errors.InvalidClass(nameof(RegisterForm.Password))" type="password" autocomplete="new-password" @bind="_form.Password" />
+            <FieldError Message="@_errors[nameof(RegisterForm.Password)]" />
+        </div>
+
+        <div class="field">
+            <label for="confirmPassword">Re-type Password</label>
+            <input id="confirmPassword" class="input @_errors.InvalidClass(nameof(RegisterForm.ConfirmPassword))" type="password" autocomplete="new-password" @bind="_form.ConfirmPassword" />
+            <FieldError Message="@_errors[nameof(RegisterForm.ConfirmPassword)]" />
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label for="birthDate">Birth of Date (BOD)</label>
+                <input id="birthDate" class="input @_errors.InvalidClass(nameof(RegisterForm.BirthDate))" type="date"
+                       max="@Today.ToString("yyyy-MM-dd")" @bind="_form.BirthDate" />
+                <FieldError Message="@_errors[nameof(RegisterForm.BirthDate)]" />
+            </div>
+            <div class="field">
+                <label for="gender">Gender</label>
+                <select id="gender" class="input @_errors.InvalidClass(nameof(RegisterForm.Gender))" @bind="_form.Gender">
+                    @foreach (var gender in RegisterForm.Genders)
+                    {
+                        <option value="@gender">@gender</option>
+                    }
+                </select>
+                <FieldError Message="@_errors[nameof(RegisterForm.Gender)]" />
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="phone">Phone Number</label>
+            <input id="phone" class="input @_errors.InvalidClass(nameof(RegisterForm.PhoneNumber))" type="text" inputmode="numeric" autocomplete="tel" @bind="_form.PhoneNumber" />
+            <FieldError Message="@_errors[nameof(RegisterForm.PhoneNumber)]" />
+        </div>
+
+        <div class="field">
+            <label for="address">Address</label>
+            <textarea id="address" class="input @_errors.InvalidClass(nameof(RegisterForm.Address))" rows="3" @bind="_form.Address"></textarea>
+            <FieldError Message="@_errors[nameof(RegisterForm.Address)]" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" disabled="@_busy">Register</button>
+    </form>
+
+    <a class="btn btn-outline btn-block mt-sm" href="@Routes.Login">Back to Login</a>
+</div>
+
+@code {
+    private readonly RegisterForm _form = new();
+    private FieldErrors _errors = new();
+    private bool _busy;
+
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow);
+
+    private async Task RegisterAsync()
+    {
+        _errors = _form.Validate(Today);
+        if (!_errors.IsValid) return;
+
+        _busy = true;
+        try
+        {
+            await Auth.RegisterAsync(_form.ToRequest());
+            Toast.Success(Messages.RegisterSuccess);
+            Nav.NavigateTo(Routes.Login);
+        }
+        catch (ApiException ex) when (ex.Status == 409)
+        {
+            // Username sudah dipakai: tampilkan pesan API tepat di bawah kolom Username.
+            _errors.Set(nameof(RegisterForm.Username), ex.Message);
+        }
+        catch (ApiException ex)
+        {
+            Toast.Error(ex.Message);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}
