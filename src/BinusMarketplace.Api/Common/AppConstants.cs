@@ -8,6 +8,7 @@ public static class AppConstants
     public const int MaxProductImages = 10;
     public const long MaxProductImageBytes = 5 * 1024 * 1024;
     public const long MaxProfilePhotoBytes = 2 * 1024 * 1024;
+    public const long MaxUploadRequestBytes = MaxProductImages * MaxProductImageBytes + 5 * 1024 * 1024;
     public const int MaxCommentLength = 500;
     public const int MaxDescriptionLength = 2000;
     public const int MinAge = 13;

@@ -1,6 +1,11 @@
+using Microsoft.AspNetCore.Http.Features;
+
 ServiceCollectionExtensions.LoadDotEnv();
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = AppConstants.MaxUploadRequestBytes);
+builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = AppConstants.MaxUploadRequestBytes);
 
 var connectionString =
     builder.Configuration.GetConnectionString("Default")

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BinusMarketplace.Api.Controllers;
+namespace BinusMarketplace.Api.Features.Products.Controllers;
 
 [ApiController, Authorize, Route("api/v1/products")]
 public class ProductsController(IProductService products) : ControllerBase

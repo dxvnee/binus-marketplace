@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# ===== Runtime uploads 
+**/wwwroot/uploads/
+
 # ===== .NET / Visual Studio =====
 [Bb]in/
 [Oo]bj/
