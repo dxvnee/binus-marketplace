@@ -13,7 +13,7 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddWebClient(this IServiceCollection services, IConfiguration configuration)
     {
-        var options = new ApiOptions(configuration["Api:BaseUrl"] ?? "https://localhost:7100");
+        var options = new ApiOptions(configuration["Api:BaseUrl"] ?? "http://localhost:5263");
 
         services.AddSingleton(options);
         services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(options.BaseUrl) });
