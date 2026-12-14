@@ -11,12 +11,10 @@ public record ProductDetail(
     int Id, string Name, decimal Price, string Description, bool IsSold, bool IsOwner,
     List<ProductImage> Images, SellerInfo? Seller);
 
-/// <summary>Data teks produk yang sudah tervalidasi (dipakai Create dan Edit).</summary>
 public record ProductInput(string Name, decimal Price, string Description);
 
 public record CreatedProduct(int Id);
 
-/// <summary>Foto pada form: foto lama (ExistingId) atau foto baru yang belum diunggah (File).</summary>
 public class PhotoItem
 {
     public int? ExistingId { get; init; }

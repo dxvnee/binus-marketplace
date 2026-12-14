@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace BinusMarketplace.Api.Dtos;
+namespace BinusMarketplace.Api.Features.Profile.DTOs;
 
 public class UpdateProfileRequest
 {

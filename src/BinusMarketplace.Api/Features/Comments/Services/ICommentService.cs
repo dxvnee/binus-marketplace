@@ -1,4 +1,4 @@
-using BinusMarketplace.Api.Features.Comments.Dtos;
+using BinusMarketplace.Api.Features.Comments.DTOs;
 
 namespace BinusMarketplace.Api.Features.Comments.Services;
 

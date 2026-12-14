@@ -1,4 +1,4 @@
-namespace BinusMarketplace.Api.Dtos;
+namespace BinusMarketplace.Api.Features.Products.DTOs;
 
 public class CreateProductRequest : ProductFieldsRequest
 {

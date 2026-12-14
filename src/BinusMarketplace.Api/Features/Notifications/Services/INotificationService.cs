@@ -1,4 +1,4 @@
-using BinusMarketplace.Api.Features.Notifications.Dtos;
+using BinusMarketplace.Api.Features.Notifications.DTOs;
 
 namespace BinusMarketplace.Api.Features.Notifications.Services;
 

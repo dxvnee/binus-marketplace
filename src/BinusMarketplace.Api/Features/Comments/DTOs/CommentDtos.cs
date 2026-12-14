@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-﻿namespace BinusMarketplace.Api.Features.Comments.Dtos;
+﻿namespace BinusMarketplace.Api.Features.Comments.DTOs;
 
 public class CreateCommentRequest
 {

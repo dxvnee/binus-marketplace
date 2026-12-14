@@ -1,6 +1,6 @@
 namespace BinusMarketplace.WebClient.Forms;
 
-/// <summary>Aturan validasi kecil yang bisa dirangkai (fluent).</summary>
+
 public static class FieldRules
 {
     public static FieldErrors Require(this FieldErrors errors, string field, string? value, string label) =>

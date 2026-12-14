@@ -33,7 +33,7 @@ public class AuthService(AppDbContext db, IPasswordHasher hasher, ITokenService 
         });
 
         try { await db.SaveChangesAsync(); }
-        catch (DbUpdateException) 
+        catch (DbUpdateException)
         {
             throw AppException.Conflict("Username telah digunakan, silakan pilih yang lain");
         }
@@ -43,7 +43,7 @@ public class AuthService(AppDbContext db, IPasswordHasher hasher, ITokenService 
     {
         var username = r.Username.Trim();
         var user = await db.Users.FirstOrDefaultAsync(u => u.Username == username)
-            ?? throw AppException.Unauthorized("Username atau password salah"); 
+            ?? throw AppException.Unauthorized("Username atau password salah");
 
         var now = DateTime.UtcNow;
         if (user.LockoutEnd > now) throw AppException.TooManyRequests("Terlalu banyak percobaan, coba lagi nanti");
@@ -59,7 +59,7 @@ public class AuthService(AppDbContext db, IPasswordHasher hasher, ITokenService 
             }
             await db.SaveChangesAsync();
             throw locked ? AppException.TooManyRequests("Terlalu banyak percobaan, coba lagi nanti") : AppException.Unauthorized("Username atau password salah");
-        
+
         }
 
         user.FailedLoginCount = 0;

@@ -1,6 +1,4 @@
-namespace BinusMarketplace.Api.Dtos;
-
-public record PagedResult<T>(List<T> Items, int Page, int PageSize, int TotalItems, int TotalPages);
+namespace BinusMarketplace.Api.Features.Products.DTOs;
 
 public class ProductQuery
 {

@@ -45,14 +45,12 @@
 
     protected override Task OnInitializedAsync() => LoadAsync(1);
 
-    // Hanya grid seksi ini yang dimuat ulang (perilaku SPA), bukan seluruh halaman.
     private async Task LoadAsync(int page)
     {
         _loading = true;
         _error = null;
         try
         {
-            // Pencarian kosong = semua data (API membatasi maksimal 30 teratas).
             _result = await Loader(new ProductQuery((_search ?? "").Trim(), page, AppRules.ProductPageSize));
         }
         catch (ApiException ex)

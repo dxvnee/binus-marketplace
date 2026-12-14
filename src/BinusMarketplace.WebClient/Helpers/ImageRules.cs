@@ -2,12 +2,10 @@ using Microsoft.AspNetCore.Components.Forms;
 
 namespace BinusMarketplace.WebClient.Helpers;
 
-/// <summary>Validasi berkas gambar di sisi klien: hanya JPG/PNG dan batas ukuran.</summary>
 public static class ImageRules
 {
     private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png"];
 
-    /// <summary>Mengembalikan pesan error, atau null bila berkas valid.</summary>
     public static string? Validate(IBrowserFile file, long maxBytes)
     {
         var extension = Path.GetExtension(file.Name).ToLowerInvariant();

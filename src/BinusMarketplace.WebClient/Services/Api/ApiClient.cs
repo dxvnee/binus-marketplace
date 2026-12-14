@@ -7,10 +7,6 @@ using BinusMarketplace.WebClient.Services.Auth;
 
 namespace BinusMarketplace.WebClient.Services.Api;
 
-/// <summary>
-/// Mengirim request ke API: menempelkan Bearer token, mengubah respons error menjadi
-/// <see cref="ApiException"/>, dan mengakhiri sesi bila token ditolak (401).
-/// </summary>
 public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClient
 {
     public Task<T> GetAsync<T>(string url) => SendAsync<T>(HttpMethod.Get, url);
@@ -41,7 +37,7 @@ public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClien
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            throw ApiException.ConnectionLost(); // server mati, jaringan putus, atau timeout
+            throw ApiException.ConnectionLost();
         }
 
         if (response.IsSuccessStatusCode) return response;
@@ -49,7 +45,6 @@ public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClien
         var error = await ReadErrorAsync(response);
         response.Dispose();
 
-        // Token ditolak: sesi tidak berlaku lagi. Halaman terlindungi otomatis diarahkan ke login.
         if (error.Status == 401 && token is not null) await session.SignOutAsync();
         throw error;
     }
@@ -64,7 +59,7 @@ public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClien
         }
         catch (Exception ex) when (ex is JsonException or NotSupportedException)
         {
-            // Body bukan JSON (mis. halaman error gateway): pakai pesan bawaan di bawah.
+
         }
         return new ApiException(status, DefaultMessage(status));
     }

@@ -1,4 +1,5 @@
 using BinusMarketplace.Api.Data.Entities;
+using BinusMarketplace.Api.Features.Products.DTOs;
 
 namespace BinusMarketplace.Api.Features.Products.Services;
 
@@ -33,7 +34,6 @@ public class ProductService(AppDbContext db, ICurrentUser current, IFileStorage 
         return new ProductDetailDto(p.Id, p.Name, p.Price, p.Description, p.IsSold, isOwner, images, seller);
     }
 
-    // ---------- Command ----------
     public async Task<int> CreateAsync(CreateProductRequest r)
     {
         await ValidateImagesAsync(r.Images, r.Images.Count);
@@ -61,7 +61,7 @@ public class ProductService(AppDbContext db, ICurrentUser current, IFileStorage 
         }
         catch
         {
-            saved.ForEach(storage.Delete); // rollback file fisik bila DB gagal
+            saved.ForEach(storage.Delete);
             throw;
         }
         return product.Id;

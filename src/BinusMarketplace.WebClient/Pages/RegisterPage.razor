@@ -99,7 +99,6 @@
         }
         catch (ApiException ex) when (ex.Status == 409)
         {
-            // Username sudah dipakai: tampilkan pesan API tepat di bawah kolom Username.
             _errors.Set(nameof(RegisterForm.Username), ex.Message);
         }
         catch (ApiException ex)

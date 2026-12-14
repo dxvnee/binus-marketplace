@@ -64,8 +64,8 @@
 </div>
 
 <ConfirmModal Visible="_pending != OwnerAction.None" Busy="_busy" Danger="_pending == OwnerAction.Delete"
-              Title="@ConfirmTitle" Message="@ConfirmMessage" ConfirmText="@ConfirmTitle"
-              OnConfirm="ConfirmAsync" OnCancel="() => _pending = OwnerAction.None" />
+            Title="@ConfirmTitle" Message="@ConfirmMessage" ConfirmText="@ConfirmTitle"
+            OnConfirm="ConfirmAsync" OnCancel="() => _pending = OwnerAction.None" />
 
 @code {
     private enum OwnerAction { None, MarkSold, Delete }
@@ -84,7 +84,6 @@
         ? "Produk akan dihapus permanen. Lanjutkan?"
         : "Produk akan ditandai terjual dan tidak lagi tampil di marketplace. Lanjutkan?";
 
-    // Dipanggil juga saat berpindah dari satu produk ke produk lain (mis. lewat notifikasi).
     protected override async Task OnParametersSetAsync()
     {
         if (Id == _loadedId) return;

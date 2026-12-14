@@ -40,7 +40,6 @@ public class RegisterForm
         return errors;
     }
 
-    /// <summary>Hanya dipanggil setelah <see cref="Validate"/> lolos.</summary>
     public RegisterRequest ToRequest() => new(
         Username.Trim(), FirstName.Trim(), LastName.Trim(), Password, ConfirmPassword,
         BirthDate!.Value, Gender, PhoneNumber.Trim(), Address.Trim());

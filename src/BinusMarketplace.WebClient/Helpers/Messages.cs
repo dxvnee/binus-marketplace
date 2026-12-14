@@ -1,6 +1,6 @@
 namespace BinusMarketplace.WebClient.Helpers;
 
-/// <summary>Semua teks pesan untuk pengguna (menghindari string tersebar).</summary>
+
 public static class Messages
 {
     public const string InvalidCredentials = "Username atau password salah";

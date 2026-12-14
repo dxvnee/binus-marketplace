@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Components.Forms;
 
 namespace BinusMarketplace.WebClient.Helpers;
 
-/// <summary>Membaca IBrowserFile menjadi data yang siap diunggah / ditampilkan.</summary>
 public static class BrowserFiles
 {
     public static async Task<UploadFile> ReadAsync(IBrowserFile file, long maxBytes)
@@ -14,7 +13,6 @@ public static class BrowserFiles
         return new UploadFile(file.Name, ImageRules.ContentTypeOf(file.Name), buffer.ToArray());
     }
 
-    /// <summary>Thumbnail kecil (data URL) untuk pratinjau. Null bila gagal; pratinjau hanya pemanis.</summary>
     public static async Task<string?> PreviewAsync(IBrowserFile file)
     {
         try

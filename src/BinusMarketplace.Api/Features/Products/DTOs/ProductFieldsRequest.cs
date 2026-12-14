@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace BinusMarketplace.Api.Dtos;
+namespace BinusMarketplace.Api.Features.Products.DTOs;
 
 public abstract class ProductFieldsRequest
 {

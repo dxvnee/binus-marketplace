@@ -30,7 +30,6 @@
 
     private void Close() => _open = false;
 
-    // Panel menutup sendiri setiap kali pengguna berpindah halaman.
     private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
         if (!_open) return;

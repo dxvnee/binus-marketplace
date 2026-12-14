@@ -20,13 +20,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IApiClient, ApiClient>();
         services.AddScoped<AssetUrl>();
 
-        // Autentikasi & state sesi
         services.AddAuthorizationCore();
         services.AddScoped<ISessionStore, LocalStorageSessionStore>();
         services.AddScoped<IAuthSession, AuthSession>();
         services.AddScoped<AuthenticationStateProvider, SessionAuthenticationStateProvider>();
 
-        // Use-case per fitur
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<ICommentService, CommentService>();

@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace BinusMarketplace.Api.Infrastructure;  
+namespace BinusMarketplace.Api.Infrastructure;
 
 public class Pbkdf2PasswordHasher : IPasswordHasher
 {

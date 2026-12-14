@@ -1,5 +1,6 @@
-﻿namespace BinusMarketplace.Api.Features.Auth.DTOs;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace BinusMarketplace.Api.Features.Auth.DTOs;
 
 public class RegisterRequest
 {

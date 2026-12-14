@@ -1,4 +1,4 @@
-using BinusMarketplace.Api.Features.Comments.Dtos;
+using BinusMarketplace.Api.Features.Comments.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

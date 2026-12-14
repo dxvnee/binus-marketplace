@@ -1,6 +1,5 @@
 namespace BinusMarketplace.WebClient.Helpers;
 
-/// <summary>Waktu relatif: "just now", "2 mins ago", "1 hour ago", "2 days ago".</summary>
 public static class RelativeTime
 {
     public static string Format(DateTime timestamp, DateTime? now = null)

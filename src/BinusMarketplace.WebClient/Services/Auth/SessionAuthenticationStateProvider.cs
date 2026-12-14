@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Components.Authorization;
 
 namespace BinusMarketplace.WebClient.Services.Auth;
 
-/// <summary>Menjembatani <see cref="IAuthSession"/> ke mekanisme [Authorize] bawaan Blazor.</summary>
 public sealed class SessionAuthenticationStateProvider : AuthenticationStateProvider, IDisposable
 {
     private static readonly AuthenticationState Anonymous = new(new ClaimsPrincipal(new ClaimsIdentity()));

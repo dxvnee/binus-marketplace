@@ -1,4 +1,4 @@
-namespace BinusMarketplace.Api.Dtos;
+namespace BinusMarketplace.Api.Features.Profile.DTOs;
 
 public record ProfileDto(
     string Username, string FirstName, string LastName, string PhoneNumber,

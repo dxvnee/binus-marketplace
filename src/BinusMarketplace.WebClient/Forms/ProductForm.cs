@@ -4,7 +4,6 @@ using BinusMarketplace.WebClient.Models;
 
 namespace BinusMarketplace.WebClient.Forms;
 
-/// <summary>Form Create & Edit produk (aturan sama; foto dihitung terpisah oleh halaman).</summary>
 public class ProductForm
 {
     public const string PhotosField = "Photos";
@@ -36,7 +35,6 @@ public class ProductForm
         return errors;
     }
 
-    /// <summary>Hanya dipanggil setelah <see cref="Validate"/> lolos.</summary>
     public ProductInput ToInput() => new(
         Name.Trim(), decimal.Parse(PriceText, CultureInfo.InvariantCulture), Description.Trim());
 

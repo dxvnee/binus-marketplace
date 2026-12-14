@@ -1,6 +1,5 @@
 namespace BinusMarketplace.WebClient.Helpers;
 
-/// <summary>Satu tempat untuk semua aturan angka (sama dengan batas di backend).</summary>
 public static class AppRules
 {
     public const int ProductPageSize = 4;

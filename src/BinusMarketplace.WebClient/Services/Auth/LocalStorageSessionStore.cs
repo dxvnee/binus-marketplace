@@ -14,7 +14,7 @@ public sealed class LocalStorageSessionStore(IJSRuntime js) : ISessionStore
         if (string.IsNullOrWhiteSpace(json)) return null;
 
         try { return JsonSerializer.Deserialize<UserSession>(json); }
-        catch (JsonException) { return null; } // data rusak dianggap tidak ada sesi
+        catch (JsonException) { return null; }
     }
 
     public async Task SaveAsync(UserSession session) =>

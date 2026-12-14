@@ -1,4 +1,4 @@
-﻿namespace BinusMarketplace.Api.Features.Notifications.Dtos;
+﻿namespace BinusMarketplace.Api.Features.Notifications.DTOs;
 
 public record NotificationDto(
     int Id, string SenderName, string? SenderPhotoUrl, int ProductId,

@@ -1,3 +1,7 @@
+using BinusMarketplace.Api.Features.Products.DTOs;
+
+namespace BinusMarketplace.Api.Features.Products.Services;
+
 public interface IProductService
 {
     Task<PagedResult<ProductListItemDto>> GetMarketplaceAsync(ProductQuery query);

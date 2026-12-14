@@ -1,6 +1,7 @@
+using Asp.Versioning;
+using BinusMarketplace.Api.Features.Products.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Asp.Versioning;
 
 namespace BinusMarketplace.Api.Features.Products.Controllers;
 
