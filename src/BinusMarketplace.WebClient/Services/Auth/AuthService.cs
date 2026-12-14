@@ -1,6 +1,6 @@
+using System.Net.Http.Json;
 using BinusMarketplace.WebClient.Models;
 using BinusMarketplace.WebClient.Services.Api;
-using System.Net.Http.Json;
 
 namespace BinusMarketplace.WebClient.Services.Auth;
 

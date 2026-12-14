@@ -27,4 +27,14 @@ public static class BrowserFiles
             return null;
         }
     }
+
+    public static (IReadOnlyList<IBrowserFile> Files, string? Error) Validate(
+        InputFileChangeEventArgs e, int existingCount, int maxCount, long maxBytes)
+    {
+        if (existingCount + e.FileCount > maxCount) return ([], $"Maksimal {maxCount} foto");
+
+        var files = e.GetMultipleFiles(e.FileCount);
+        var error = files.Select(f => ImageRules.Validate(f, maxBytes)).FirstOrDefault(p => p is not null);
+        return error is null ? (files, null) : ([], error);
+    }
 }

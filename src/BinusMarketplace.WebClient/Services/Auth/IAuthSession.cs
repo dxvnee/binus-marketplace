@@ -2,7 +2,6 @@ using BinusMarketplace.WebClient.Models;
 
 namespace BinusMarketplace.WebClient.Services.Auth;
 
-
 public interface IAuthSession
 {
     UserSession? Current { get; }

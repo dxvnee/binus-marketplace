@@ -1,6 +1,5 @@
 namespace BinusMarketplace.WebClient.Forms;
 
-
 public static class FieldRules
 {
     public static FieldErrors Require(this FieldErrors errors, string field, string? value, string label) =>

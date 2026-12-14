@@ -14,14 +14,14 @@
         <div class="field">
             <label for="username">Username</label>
             <input id="username" class="input @_errors.InvalidClass(nameof(LoginForm.Username))" type="text"
-                   placeholder="Enter username" autocomplete="username" @bind="_form.Username" />
+                    placeholder="Enter username" autocomplete="username" @bind="_form.Username" />
             <FieldError Message="@_errors[nameof(LoginForm.Username)]" />
         </div>
 
         <div class="field">
             <label for="password">Password</label>
             <input id="password" class="input @_errors.InvalidClass(nameof(LoginForm.Password))" type="password"
-                   placeholder="Enter password" autocomplete="current-password" @bind="_form.Password" />
+                    placeholder="Enter password" autocomplete="current-password" @bind="_form.Password" />
             <FieldError Message="@_errors[nameof(LoginForm.Password)]" />
         </div>
 

@@ -8,7 +8,6 @@ public record RegisterRequest(
     string Username, string FirstName, string LastName, string Password, string ConfirmPassword,
     DateOnly BirthDate, string Gender, string PhoneNumber, string Address);
 
-
 public record UserSession(
     string Token, DateTime ExpiresAt, int UserId, string Username, string FullName, string? PhotoUrl)
 {

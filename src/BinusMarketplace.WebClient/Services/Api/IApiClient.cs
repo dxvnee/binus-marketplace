@@ -1,6 +1,5 @@
 namespace BinusMarketplace.WebClient.Services.Api;
 
-
 public interface IApiClient
 {
     Task<T> GetAsync<T>(string url);

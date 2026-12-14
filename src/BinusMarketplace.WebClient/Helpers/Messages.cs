@@ -1,6 +1,5 @@
 namespace BinusMarketplace.WebClient.Helpers;
 
-
 public static class Messages
 {
     public const string InvalidCredentials = "Username atau password salah";

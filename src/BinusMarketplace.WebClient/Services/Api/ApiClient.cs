@@ -14,8 +14,7 @@ public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClien
     public async Task<T> SendAsync<T>(HttpMethod method, string url, HttpContent? content = null)
     {
         using var response = await SendCoreAsync(method, url, content);
-        var body = await response.Content.ReadFromJsonAsync<T>();
-        return body ?? throw new ApiException((int)response.StatusCode, Messages.ServerError);
+        return await ReadBodyAsync<T>(response);
     }
 
     public async Task SendAsync(HttpMethod method, string url, HttpContent? content = null)
@@ -49,6 +48,19 @@ public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClien
         throw error;
     }
 
+    private static async Task<T> ReadBodyAsync<T>(HttpResponseMessage response)
+    {
+        try
+        {
+            var body = await response.Content.ReadFromJsonAsync<T>();
+            return body ?? throw new ApiException((int)response.StatusCode, Messages.ServerError);
+        }
+        catch (Exception ex) when (ex is JsonException or NotSupportedException)
+        {
+            throw new ApiException((int)response.StatusCode, Messages.ServerError);
+        }
+    }
+
     private static async Task<ApiException> ReadErrorAsync(HttpResponseMessage response)
     {
         var status = (int)response.StatusCode;
@@ -59,7 +71,7 @@ public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClien
         }
         catch (Exception ex) when (ex is JsonException or NotSupportedException)
         {
-
+            // Body bukan JSON yang valid — abaikan dan pakai pesan default di bawah.
         }
         return new ApiException(status, DefaultMessage(status));
     }

@@ -45,7 +45,7 @@
             <div class="field">
                 <label for="birthDate">Birth of Date (BOD)</label>
                 <input id="birthDate" class="input @_errors.InvalidClass(nameof(RegisterForm.BirthDate))" type="date"
-                       max="@Today.ToString("yyyy-MM-dd")" @bind="_form.BirthDate" />
+                        max="@Today.ToString("yyyy-MM-dd")" @bind="_form.BirthDate" />
                 <FieldError Message="@_errors[nameof(RegisterForm.BirthDate)]" />
             </div>
             <div class="field">
