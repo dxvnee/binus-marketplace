@@ -34,7 +34,6 @@
                 </div>
             </div>
 
-            @* ---------- Form profil (terpisah dari form sandi) ---------- *@
             <form @onsubmit="SaveProfileAsync" novalidate>
                 <h2 class="form-section">Personal Information</h2>
 
@@ -70,21 +69,20 @@
                 <button type="submit" class="btn btn-primary btn-block" disabled="@_savingProfile">Save Profile Changes</button>
             </form>
 
-            @* ---------- Form sandi ---------- *@
             <form @onsubmit="ChangePasswordAsync" novalidate>
                 <h2 class="form-section">Reset Password</h2>
 
                 <div class="field">
                     <label for="currentPassword">Current Password</label>
                     <input id="currentPassword" class="input @_passwordErrors.InvalidClass(nameof(PasswordForm.CurrentPassword))" type="password"
-                           placeholder="Enter your current password" autocomplete="current-password" @bind="_password.CurrentPassword" />
+                            placeholder="Enter your current password" autocomplete="current-password" @bind="_password.CurrentPassword" />
                     <FieldError Message="@_passwordErrors[nameof(PasswordForm.CurrentPassword)]" />
                 </div>
 
                 <div class="field">
                     <label for="newPassword">New Password</label>
                     <input id="newPassword" class="input @_passwordErrors.InvalidClass(nameof(PasswordForm.NewPassword))" type="password"
-                           placeholder="Enter new password" autocomplete="new-password" @bind="_password.NewPassword" />
+                            placeholder="Enter new password" autocomplete="new-password" @bind="_password.NewPassword" />
                     <FieldError Message="@_passwordErrors[nameof(PasswordForm.NewPassword)]" />
                 </div>
 
