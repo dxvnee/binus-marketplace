@@ -1,9 +1,14 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Asp.Versioning;
 
 namespace BinusMarketplace.Api.Features.Products.Controllers;
 
-[ApiController, Authorize, Route("api/v1/products")]
+
+[ApiVersion("1.0")]
+[ApiController]
+[Authorize]
+[Route("api/v{v:apiVersion}/products")]
 public class ProductsController(IProductService products) : ControllerBase
 {
     [HttpGet("marketplace")]

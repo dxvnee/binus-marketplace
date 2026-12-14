@@ -1,9 +1,6 @@
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-
 using BinusMarketplace.Api.Data.Entities;
-using Microsoft.EntityFrameworkCore;
-using Azure.Identity;
-using BinusMarketplace.Api.Common;
+
 namespace BinusMarketplace.Api.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)

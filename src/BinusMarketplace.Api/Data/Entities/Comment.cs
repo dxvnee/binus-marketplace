@@ -1,8 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-
-namespace BinusMarketplace.Api.Data.Entities;
-
-
+﻿namespace BinusMarketplace.Api.Data.Entities;
 
 public class Comment
 {

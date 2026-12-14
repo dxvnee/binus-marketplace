@@ -1,19 +1,10 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
-using BinusMarketplace.Api.Data;
 using BinusMarketplace.Api.Data.Entities;
-using BinusMarketplace.Api.Middleware;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
+using BinusMarketplace.Api.Features.Auth.DTOs;
 
 namespace BinusMarketplace.Api.Features.Auth.Services;
 
 public class AuthService(AppDbContext db, IPasswordHasher hasher, ITokenService tokens) : IAuthService
 {
-    private const string InvalidCredentials = "Username atau password salah";
-    private const string TooMany = "Terlalu banyak percobaan, coba lagi nanti";
-
     public async Task RegisterAsync(RegisterRequest r)
     {
         var username = r.Username.Trim();
@@ -22,6 +13,7 @@ public class AuthService(AppDbContext db, IPasswordHasher hasher, ITokenService 
             throw AppException.BadRequest("Kata sandi tidak cocok");
         if (!AppConstants.Genders.Contains(r.Gender))
             throw AppException.BadRequest("Gender tidak valid");
+
         ValidateBirthDate(r.BirthDate!.Value);
 
         if (await db.Users.AnyAsync(u => u.Username == username))
@@ -41,7 +33,7 @@ public class AuthService(AppDbContext db, IPasswordHasher hasher, ITokenService 
         });
 
         try { await db.SaveChangesAsync(); }
-        catch (DbUpdateException) // race condition pada unique index Username
+        catch (DbUpdateException) 
         {
             throw AppException.Conflict("Username telah digunakan, silakan pilih yang lain");
         }
@@ -51,10 +43,10 @@ public class AuthService(AppDbContext db, IPasswordHasher hasher, ITokenService 
     {
         var username = r.Username.Trim();
         var user = await db.Users.FirstOrDefaultAsync(u => u.Username == username)
-                   ?? throw AppException.Unauthorized(InvalidCredentials);
+            ?? throw AppException.Unauthorized("Username atau password salah"); 
 
         var now = DateTime.UtcNow;
-        if (user.LockoutEnd > now) throw AppException.TooManyRequests(TooMany);
+        if (user.LockoutEnd > now) throw AppException.TooManyRequests("Terlalu banyak percobaan, coba lagi nanti");
 
         if (!hasher.Verify(r.Password, user.PasswordHash))
         {
@@ -66,7 +58,8 @@ public class AuthService(AppDbContext db, IPasswordHasher hasher, ITokenService 
                 user.FailedLoginCount = 0;
             }
             await db.SaveChangesAsync();
-            throw locked ? AppException.TooManyRequests(TooMany) : AppException.Unauthorized(InvalidCredentials);
+            throw locked ? AppException.TooManyRequests("Terlalu banyak percobaan, coba lagi nanti") : AppException.Unauthorized("Username atau password salah");
+        
         }
 
         user.FailedLoginCount = 0;

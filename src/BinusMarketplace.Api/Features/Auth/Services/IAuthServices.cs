@@ -1,4 +1,4 @@
-using BinusMarketplace.Api.Features.Auth;
+using BinusMarketplace.Api.Features.Auth.DTOs;
 
 namespace BinusMarketplace.Api.Features.Auth.Services;
 

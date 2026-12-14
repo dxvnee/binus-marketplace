@@ -1,6 +1,5 @@
+﻿namespace BinusMarketplace.Api.Features.Auth.DTOs;
 using System.ComponentModel.DataAnnotations;
-
-namespace BinusMarketplace.Api.Dtos;
 
 public class RegisterRequest
 {
@@ -37,14 +36,3 @@ public class RegisterRequest
     [StringLength(255, ErrorMessage = "Address maksimal 255 karakter")]
     public string Address { get; set; } = "";
 }
-
-public class LoginRequest
-{
-    [Required(ErrorMessage = "Username wajib diisi")]
-    public string Username { get; set; } = "";
-
-    [Required(ErrorMessage = "Password wajib diisi")]
-    public string Password { get; set; } = "";
-}
-
-public record AuthResponse(string Token, DateTime ExpiresAt, int UserId, string Username, string FullName, string? PhotoUrl);

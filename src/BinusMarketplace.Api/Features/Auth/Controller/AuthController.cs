@@ -1,10 +1,13 @@
-using BinusMarketplace.Api.Features.Auth.Services;
+using BinusMarketplace.Api.Features.Auth.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BinusMarketplace.Api.Features.Auth.Controllers;
 
-[ApiController, AllowAnonymous, Route("api/v1/auth")]
+[ApiController]
+[AllowAnonymous]
+[ApiVersion("1.0")]
+[Route("api/v{v:apiVersion}/auth")]
 public class AuthController(IAuthService auth) : ControllerBase
 {
     [HttpPost("register")]
