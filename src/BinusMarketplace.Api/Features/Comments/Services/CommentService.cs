@@ -1,9 +1,10 @@
 using BinusMarketplace.Api.Data.Entities;
 using BinusMarketplace.Api.Features.Comments.DTOs;
+using BinusMarketplace.Api.Features.Notifications.Services;
 
 namespace BinusMarketplace.Api.Features.Comments.Services;
 
-public class CommentService(AppDbContext db, ICurrentUser current) : ICommentService
+public class CommentService(AppDbContext db, ICurrentUser current, INotificationCache notificationCache) : ICommentService
 {
     public async Task<List<CommentDto>> GetAsync(int productId)
     {
@@ -31,7 +32,8 @@ public class CommentService(AppDbContext db, ICurrentUser current) : ICommentSer
         db.Comments.Add(comment);
         user.LastActiveAt = now;
 
-        if (product.SellerId != user.Id)
+        var notifySeller = product.SellerId != user.Id;
+        if (notifySeller)
         {
             db.Notifications.Add(new Notification
             {
@@ -44,6 +46,7 @@ public class CommentService(AppDbContext db, ICurrentUser current) : ICommentSer
         }
 
         await db.SaveChangesAsync();
+        if (notifySeller) notificationCache.Invalidate(product.SellerId);
         return new CommentDto(comment.Id, user.Id, user.DisplayName(), text, user.Id == product.SellerId, now);
     }
 

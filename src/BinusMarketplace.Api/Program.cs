@@ -30,6 +30,7 @@ builder.Services
     .AddApiVersioningSetup()
     .AddJwtAuth(builder.Configuration)
     .AddClientCors(builder.Configuration)
+    .AddApiRateLimiting()
     .AddSwaggerWithJwt();
 
 builder.Services.AddHealthChecks()
@@ -55,11 +56,11 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseCors("Client");
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
 
 app.Run();
 
-// Diekspos agar proyek test dapat menjalankan host ini via WebApplicationFactory.
 public partial class Program;

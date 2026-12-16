@@ -26,6 +26,7 @@ public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClien
     {
         using var request = new HttpRequestMessage(method, url) { Content = content };
 
+        await session.InitializeAsync();
         var token = session.Current?.Token;
         if (token is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
@@ -71,7 +72,6 @@ public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClien
         }
         catch (Exception ex) when (ex is JsonException or NotSupportedException)
         {
-            // Body bukan JSON yang valid — abaikan dan pakai pesan default di bawah.
         }
         return new ApiException(status, DefaultMessage(status));
     }

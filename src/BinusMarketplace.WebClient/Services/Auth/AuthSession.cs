@@ -4,16 +4,15 @@ namespace BinusMarketplace.WebClient.Services.Auth;
 
 public sealed class AuthSession(ISessionStore store) : IAuthSession
 {
-    private bool _initialized;
+    private Task? _initialization;
 
     public UserSession? Current { get; private set; }
     public event Action? Changed;
 
-    public async Task InitializeAsync()
-    {
-        if (_initialized) return;
-        _initialized = true;
+    public Task InitializeAsync() => _initialization ??= LoadAsync();
 
+    private async Task LoadAsync()
+    {
         var saved = await store.LoadAsync();
         if (saved is { IsExpired: false }) Current = saved;
         else if (saved is not null) await store.ClearAsync();
@@ -21,7 +20,7 @@ public sealed class AuthSession(ISessionStore store) : IAuthSession
 
     public async Task SignInAsync(UserSession session)
     {
-        _initialized = true;
+        _initialization = Task.CompletedTask;
         Current = session;
         await store.SaveAsync(session);
         Changed?.Invoke();
@@ -29,7 +28,7 @@ public sealed class AuthSession(ISessionStore store) : IAuthSession
 
     public async Task SignOutAsync()
     {
-        _initialized = true;
+        _initialization = Task.CompletedTask;
         Current = null;
         await store.ClearAsync();
         Changed?.Invoke();

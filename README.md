@@ -170,8 +170,17 @@ dotnet test
 - Kata sandi di-hash dengan **PBKDF2-SHA256** (100.000 iterasi, salt acak 16-byte per pengguna,
   verifikasi `FixedTimeEquals` anti timing-attack) — lihat `Infrastructure/Security/Pbkdf2PasswordHasher.cs`.
 - Rate limiting login manual: 5 kegagalan berturut-turut mengunci akun sementara (HTTP 429).
+- Rate limiting global: 100 request/menit per pengguna (atau per IP untuk anonim) via
+  `AddRateLimiter` bawaan .NET 8.
 - Validasi upload gambar melalui *magic bytes* (PNG/JPG) dan proteksi *path traversal*.
 - UTC diterapkan global via EF Core `ValueConverter`.
+- Caching daftar & jumlah notifikasi belum dibaca (`IMemoryCache`, TTL 30 detik) yang
+  di-invalidasi saat ada komentar baru atau saat ditandai dibaca.
+
+## Integrasi Berkelanjutan (CI)
+
+Workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) menjalankan restore, build, dan
+seluruh test pada setiap push/PR ke `master`/`main`.
 
 ## Dokumentasi Tambahan
 

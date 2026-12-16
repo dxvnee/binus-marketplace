@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using System.Text;
+using System.Threading.RateLimiting;
 using Asp.Versioning;
 using BinusMarketplace.Api.Common;
 using BinusMarketplace.Api.Features.Auth.Services;
@@ -46,6 +48,32 @@ public static class ServiceCollectionExtensions
         s.AddScoped<ICommentService, CommentService>();
         s.AddScoped<INotificationService, NotificationService>();
         s.AddScoped<IProfileService, ProfileService>();
+
+        s.AddMemoryCache();
+        s.AddSingleton<INotificationCache, NotificationCache>();
+        return s;
+    }
+
+    public static IServiceCollection AddApiRateLimiting(this IServiceCollection s)
+    {
+        s.AddRateLimiter(o =>
+        {
+            o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+            o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+            {
+                var key = ctx.User.Identity?.IsAuthenticated == true
+                    ? ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "authenticated"
+                    : ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+                return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 100,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                });
+            });
+        });
         return s;
     }
 

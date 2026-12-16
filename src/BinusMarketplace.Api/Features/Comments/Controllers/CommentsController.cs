@@ -12,10 +12,16 @@ public class CommentsController(ICommentService comments) : ControllerBase
 {
     [HttpGet]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(IReadOnlyList<CommentDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IReadOnlyList<CommentDto>>> Get(int productId) =>
         Ok(await comments.GetAsync(productId));
 
     [HttpPost]
+    [ProducesResponseType(typeof(CommentDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CommentDto>> Add(int productId, CreateCommentRequest request)
     {
         var created = await comments.AddAsync(productId, request);
