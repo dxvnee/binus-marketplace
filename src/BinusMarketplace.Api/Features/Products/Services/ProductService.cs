@@ -3,8 +3,6 @@ using BinusMarketplace.Api.Features.Products.DTOs;
 
 namespace BinusMarketplace.Api.Features.Products.Services;
 
-
-
 public class ProductService(AppDbContext db, ICurrentUser current, IFileStorage storage) : IProductService
 {
     public Task<PagedResult<ProductListItemDto>> GetMarketplaceAsync(ProductQuery query)

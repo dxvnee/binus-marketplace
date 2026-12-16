@@ -123,6 +123,10 @@ public static class ServiceCollectionExtensions
                     Array.Empty<string>()
                 }
             });
+
+            var xmlPath = Path.Combine(AppContext.BaseDirectory, "BinusMarketplace.Api.xml");
+            if (File.Exists(xmlPath))
+                o.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
         });
         return s;
     }

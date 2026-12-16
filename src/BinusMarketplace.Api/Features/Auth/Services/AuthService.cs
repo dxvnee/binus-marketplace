@@ -59,7 +59,6 @@ public class AuthService(AppDbContext db, IPasswordHasher hasher, ITokenService 
             }
             await db.SaveChangesAsync();
             throw locked ? AppException.TooManyRequests("Terlalu banyak percobaan, coba lagi nanti") : AppException.Unauthorized("Username atau password salah");
-
         }
 
         user.FailedLoginCount = 0;

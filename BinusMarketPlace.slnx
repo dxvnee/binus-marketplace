@@ -3,4 +3,7 @@
     <Project Path="src/BinusMarketplace.Api/BinusMarketplace.Api.csproj" />
     <Project Path="src/BinusMarketplace.WebClient/BinusMarketplace.WebClient.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BinusMarketplace.Api.Tests/BinusMarketplace.Api.Tests.csproj" />
+  </Folder>
 </Solution>

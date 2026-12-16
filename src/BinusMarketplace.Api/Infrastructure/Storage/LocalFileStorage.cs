@@ -1,6 +1,5 @@
 namespace BinusMarketplace.Api.Infrastructure;
 
-
 public class LocalFileStorage(IWebHostEnvironment env) : IFileStorage
 {
     private string WebRoot => env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");

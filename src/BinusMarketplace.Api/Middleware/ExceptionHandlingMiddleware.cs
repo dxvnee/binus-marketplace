@@ -2,7 +2,6 @@ using BinusMarketplace.Api.Common;
 
 namespace BinusMarketplace.Api.Middleware;
 
-
 public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext context)
