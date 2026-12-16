@@ -30,11 +30,9 @@ public class AuthAndProductFlowTests(ApiFactory factory) : IClassFixture<ApiFact
         var client = factory.CreateClient();
         var username = $"user_{Guid.NewGuid():N}"[..20];
 
-        // 1) Register
         var register = await client.PostAsJsonAsync("/api/v1/auth/register", NewRegister(username));
         Assert.Equal(HttpStatusCode.OK, register.StatusCode);
 
-        // 2) Login
         var login = await client.PostAsJsonAsync("/api/v1/auth/login",
             new LoginRequest { Username = username, Password = "Rahasia123!" });
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
@@ -42,12 +40,10 @@ public class AuthAndProductFlowTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.NotNull(auth);
         Assert.False(string.IsNullOrWhiteSpace(auth!.Token));
 
-        // 3) Akses endpoint terproteksi
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.Token);
         var profile = await client.GetAsync("/api/v1/profile");
         Assert.Equal(HttpStatusCode.OK, profile.StatusCode);
 
-        // 4) Buat produk dengan satu gambar PNG valid (magic bytes).
         using var form = new MultipartFormDataContent
         {
             { new StringContent("Raket Test"), "Name" },
@@ -61,7 +57,6 @@ public class AuthAndProductFlowTests(ApiFactory factory) : IClassFixture<ApiFact
         var created = await client.PostAsync("/api/v1/products", form);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
 
-        // 5) Produk baru muncul di "My Listings"
         var mine = await client.GetFromJsonAsync<PagedResponse>("/api/v1/products/mine", Json);
         Assert.NotNull(mine);
         Assert.Contains(mine!.Items, i => i.Name == "Raket Test");
@@ -100,7 +95,6 @@ public class AuthAndProductFlowTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    // Signature PNG minimal: cukup untuk lolos validasi magic-byte.
     private static byte[] MinimalPng =>
     [
         0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,

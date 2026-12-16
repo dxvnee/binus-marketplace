@@ -5,7 +5,6 @@ using BinusMarketplace.Api.Features.Auth.DTOs;
 using BinusMarketplace.Api.Features.Auth.Services;
 using BinusMarketplace.Api.Infrastructure;
 using BinusMarketplace.Api.Tests.Support;
-using Microsoft.Extensions.Options;
 
 namespace BinusMarketplace.Api.Tests.Features;
 
@@ -13,8 +12,7 @@ public class AuthServiceTests
 {
     private readonly Pbkdf2PasswordHasher _hasher = new();
 
-    private AuthService CreateSut(AppDbContext db) =>
-        new(db, _hasher, new StubTokenService(), Options.Create(new JwtSettings { RefreshTokenDays = 7 }));
+    private AuthService CreateSut(AppDbContext db) => new(db, _hasher, new StubTokenService());
 
     private static RegisterRequest ValidRegister(string username = "budi") => new()
     {
@@ -142,11 +140,9 @@ public class AuthServiceTests
             Assert.Equal(401, ex.StatusCode);
         }
 
-        // Percobaan ke-5 memicu lockout.
         var locked = await Assert.ThrowsAsync<AppException>(() => sut.LoginAsync(wrong));
         Assert.Equal(429, locked.StatusCode);
 
-        // Selama terkunci, kredensial benar pun ditolak.
         var blocked = await Assert.ThrowsAsync<AppException>(
             () => sut.LoginAsync(new LoginRequest { Username = "budi", Password = "Rahasia123!" }));
         Assert.Equal(429, blocked.StatusCode);
@@ -168,76 +164,8 @@ public class AuthServiceTests
         Assert.NotNull(db.Users.Single().LastActiveAt);
     }
 
-    [Fact]
-    public async Task Login_menerbitkan_refresh_token_yang_tersimpan_ter_hash()
-    {
-        await using var db = TestDb.Create();
-        var sut = CreateSut(db);
-        await sut.RegisterAsync(ValidRegister());
-
-        var result = await sut.LoginAsync(new LoginRequest { Username = "budi", Password = "Rahasia123!" });
-
-        Assert.False(string.IsNullOrWhiteSpace(result.RefreshToken));
-        var stored = Assert.Single(db.RefreshTokens);
-        Assert.Equal("hash:" + result.RefreshToken, stored.TokenHash);
-        Assert.NotEqual(result.RefreshToken, stored.TokenHash);
-        Assert.Null(stored.RevokedAt);
-    }
-
-    [Fact]
-    public async Task Refresh_merotasi_token_dan_mencabut_semua_saat_reuse_terdeteksi()
-    {
-        await using var db = TestDb.Create();
-        var sut = CreateSut(db);
-        await sut.RegisterAsync(ValidRegister());
-        var login = await sut.LoginAsync(new LoginRequest { Username = "budi", Password = "Rahasia123!" });
-
-        // Rotasi: token lama dicabut, token baru diterbitkan.
-        var rotated = await sut.RefreshAsync(login.RefreshToken);
-        Assert.NotEqual(login.RefreshToken, rotated.RefreshToken);
-
-        // Memakai ulang token lama harus gagal dan mencabut seluruh token aktif.
-        var reuse = await Assert.ThrowsAsync<AppException>(() => sut.RefreshAsync(login.RefreshToken));
-        Assert.Equal(401, reuse.StatusCode);
-        Assert.All(db.RefreshTokens.ToList(), t => Assert.NotNull(t.RevokedAt));
-
-        // Token hasil rotasi pun ikut dicabut.
-        var afterRevoke = await Assert.ThrowsAsync<AppException>(() => sut.RefreshAsync(rotated.RefreshToken));
-        Assert.Equal(401, afterRevoke.StatusCode);
-    }
-
-    [Fact]
-    public async Task Refresh_menolak_token_tidak_dikenal_dengan_401()
-    {
-        await using var db = TestDb.Create();
-        var sut = CreateSut(db);
-
-        var ex = await Assert.ThrowsAsync<AppException>(() => sut.RefreshAsync("token-palsu"));
-        Assert.Equal(401, ex.StatusCode);
-    }
-
-    [Fact]
-    public async Task Logout_mencabut_refresh_token()
-    {
-        await using var db = TestDb.Create();
-        var sut = CreateSut(db);
-        await sut.RegisterAsync(ValidRegister());
-        var login = await sut.LoginAsync(new LoginRequest { Username = "budi", Password = "Rahasia123!" });
-
-        await sut.LogoutAsync(login.RefreshToken);
-
-        var ex = await Assert.ThrowsAsync<AppException>(() => sut.RefreshAsync(login.RefreshToken));
-        Assert.Equal(401, ex.StatusCode);
-    }
-
     private sealed class StubTokenService : ITokenService
     {
-        private int _counter;
-
         public TokenResult Create(User user) => new("stub-token", DateTime.UtcNow.AddHours(1));
-
-        public string CreateRefreshToken() => $"refresh-{Interlocked.Increment(ref _counter)}";
-
-        public string HashRefreshToken(string token) => $"hash:{token}";
     }
 }
