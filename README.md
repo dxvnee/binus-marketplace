@@ -63,6 +63,8 @@ Variabel penting:
 | `Cors__AllowedOrigins__0` | Origin frontend yang diizinkan (default `http://localhost:5200`) |
 | `Jwt__Key` | Kunci penandatanganan JWT (**minimal 32 karakter**) |
 | `Jwt__Issuer` / `Jwt__Audience` | Issuer & audience token JWT |
+| `Jwt__ExpireMinutes` | Masa berlaku access token dalam menit (default `30`) |
+| `Jwt__RefreshTokenDays` | Masa berlaku refresh token dalam hari (default `7`) |
 
 > `__` (double underscore) dipetakan .NET menjadi pemisah `:` pada konfigurasi.
 
@@ -118,6 +120,8 @@ Semua rute diberi versi dengan segmen `v1`. Endpoint bertanda **Auth** memerluka
 |---|---|---|
 | POST | `/api/v1/auth/register` | Anonim |
 | POST | `/api/v1/auth/login` | Anonim |
+| POST | `/api/v1/auth/refresh` | Anonim (body `refreshToken`) |
+| POST | `/api/v1/auth/logout` | Anonim (body `refreshToken`) |
 
 **Profile**
 | Metode | Rute | Akses |

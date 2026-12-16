@@ -15,6 +15,6 @@ public static class ModelStateResponse
                     .ToArray());
 
         var first = errors.Values.FirstOrDefault()?.FirstOrDefault() ?? "Data tidak valid";
-        return new BadRequestObjectResult(new ApiError(400, first, errors));
+        return new BadRequestObjectResult(ApiProblem.CreateValidation(context.HttpContext, errors, first));
     }
 }

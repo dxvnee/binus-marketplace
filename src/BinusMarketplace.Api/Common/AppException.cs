@@ -11,5 +11,3 @@ public class AppException(int statusCode, string message) : Exception(message)
     public static AppException Conflict(string m) => new(409, m);
     public static AppException TooManyRequests(string m) => new(429, m);
 }
-
-public record ApiError(int Status, string Message, IDictionary<string, string[]>? Errors = null);

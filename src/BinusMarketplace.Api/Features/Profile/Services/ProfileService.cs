@@ -38,6 +38,8 @@ public class ProfileService(AppDbContext db, ICurrentUser current, IPasswordHash
         if (r.NewPassword != r.ConfirmNewPassword)
             throw AppException.BadRequest("Sandi baru tidak cocok");
 
+        PasswordPolicy.Validate(r.NewPassword);
+
         var user = await GetUserAsync();
         if (!hasher.Verify(r.CurrentPassword, user.PasswordHash))
             throw AppException.BadRequest("Sandi saat ini salah");

@@ -12,20 +12,20 @@ public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Exception
         }
         catch (AppException ex)
         {
-            await Write(context, ex.StatusCode, ex.Message);
+            await WriteAsync(context, ex.StatusCode, ex.Message);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Unhandled exception");
-            await Write(context, 500, "Terjadi kesalahan pada server");
+            await WriteAsync(context, StatusCodes.Status500InternalServerError, "Terjadi kesalahan pada server");
         }
     }
 
-    private static Task Write(HttpContext context, int status, string message)
+    private static Task WriteAsync(HttpContext context, int status, string detail)
     {
         if (context.Response.HasStarted) return Task.CompletedTask;
         context.Response.Clear();
         context.Response.StatusCode = status;
-        return context.Response.WriteAsJsonAsync(new ApiError(status, message));
+        return context.Response.WriteAsJsonAsync(ApiProblem.Create(context, status, detail));
     }
 }

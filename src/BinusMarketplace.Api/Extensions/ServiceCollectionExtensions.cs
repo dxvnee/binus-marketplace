@@ -59,6 +59,15 @@ public static class ServiceCollectionExtensions
         s.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            o.OnRejected = async (context, token) =>
+            {
+                var response = context.HttpContext.Response;
+                if (response.HasStarted) return;
+                response.Headers.RetryAfter = "60";
+                await response.WriteAsJsonAsync(
+                    ApiProblem.Create(context.HttpContext, StatusCodes.Status429TooManyRequests,
+                        "Terlalu banyak permintaan, coba lagi nanti"), token);
+            };
 
             o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
             {
@@ -123,7 +132,11 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddClientCors(this IServiceCollection s, IConfiguration config)
     {
         var origins = config.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
-        s.AddCors(o => o.AddPolicy("Client", p => p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
+        s.AddCors(o => o.AddPolicy("Client", p => p
+            .WithOrigins(origins)
+            .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
+            .WithHeaders("Content-Type", "Authorization")
+            .SetPreflightMaxAge(TimeSpan.FromHours(1))));
         return s;
     }
 

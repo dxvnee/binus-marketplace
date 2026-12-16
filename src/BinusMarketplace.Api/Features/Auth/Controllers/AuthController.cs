@@ -26,4 +26,18 @@ public class AuthController(IAuthService auth) : ControllerBase
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest request) =>
         Ok(await auth.LoginAsync(request));
+
+    [HttpPost("refresh")]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<AuthResponse>> Refresh(RefreshRequest request) =>
+        Ok(await auth.RefreshAsync(request.RefreshToken));
+
+    [HttpPost("logout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Logout(RefreshRequest request)
+    {
+        await auth.LogoutAsync(request.RefreshToken);
+        return NoContent();
+    }
 }

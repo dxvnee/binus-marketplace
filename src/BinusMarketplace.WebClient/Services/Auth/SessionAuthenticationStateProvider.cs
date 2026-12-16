@@ -19,7 +19,7 @@ public sealed class SessionAuthenticationStateProvider : AuthenticationStateProv
         await _session.InitializeAsync();
 
         if (_session.Current is not { } user) return Anonymous;
-        if (user.IsExpired)
+        if (!user.IsUsable)
         {
             await _session.SignOutAsync();
             return Anonymous;

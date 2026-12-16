@@ -160,6 +160,45 @@ namespace BinusMarketplace.Api.Data.Migrations
                     b.ToTable("ProductImages");
                 });
 
+            modelBuilder.Entity("BinusMarketplace.Api.Data.Entities.RefreshToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReplacedByTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("BinusMarketplace.Api.Data.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -294,6 +333,17 @@ namespace BinusMarketplace.Api.Data.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("BinusMarketplace.Api.Data.Entities.RefreshToken", b =>
+                {
+                    b.HasOne("BinusMarketplace.Api.Data.Entities.User", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("BinusMarketplace.Api.Data.Entities.Product", b =>
                 {
                     b.Navigation("Comments");
@@ -304,6 +354,8 @@ namespace BinusMarketplace.Api.Data.Migrations
             modelBuilder.Entity("BinusMarketplace.Api.Data.Entities.User", b =>
                 {
                     b.Navigation("Products");
+
+                    b.Navigation("RefreshTokens");
                 });
 #pragma warning restore 612, 618
         }

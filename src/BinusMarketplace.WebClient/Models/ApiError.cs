@@ -1,3 +1,6 @@
 namespace BinusMarketplace.WebClient.Models;
 
-public record ApiError(int Status, string Message, Dictionary<string, string[]>? Errors = null);
+public record ApiError(string? Title, string? Detail, int? Status, Dictionary<string, string[]>? Errors)
+{
+    public string? Message => string.IsNullOrWhiteSpace(Detail) ? Title : Detail;
+}

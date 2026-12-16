@@ -12,6 +12,8 @@ public static class AppConstants
     public const int MaxCommentLength = 500;
     public const int MaxDescriptionLength = 2000;
     public const int MinAge = 13;
+    public const int MinPasswordLength = 8;
+    public const int MaxPasswordLength = 128;
     public const int MaxFailedLogins = 5;
     public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(5);
     public static readonly string[] Genders = { "Male", "Female" };

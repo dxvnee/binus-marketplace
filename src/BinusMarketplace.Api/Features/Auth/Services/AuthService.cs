@@ -1,9 +1,14 @@
 using BinusMarketplace.Api.Data.Entities;
 using BinusMarketplace.Api.Features.Auth.DTOs;
+using Microsoft.Extensions.Options;
 
 namespace BinusMarketplace.Api.Features.Auth.Services;
 
-public class AuthService(AppDbContext db, IPasswordHasher hasher, ITokenService tokens) : IAuthService
+public class AuthService(
+    AppDbContext db,
+    IPasswordHasher hasher,
+    ITokenService tokens,
+    IOptions<JwtSettings> options) : IAuthService
 {
     public async Task RegisterAsync(RegisterRequest r)
     {
@@ -11,6 +16,7 @@ public class AuthService(AppDbContext db, IPasswordHasher hasher, ITokenService 
 
         if (r.Password != r.ConfirmPassword)
             throw AppException.BadRequest("Kata sandi tidak cocok");
+        PasswordPolicy.Validate(r.Password);
         if (!AppConstants.Genders.Contains(r.Gender))
             throw AppException.BadRequest("Gender tidak valid");
 
@@ -66,9 +72,75 @@ public class AuthService(AppDbContext db, IPasswordHasher hasher, ITokenService 
         user.LastActiveAt = now;
         await db.SaveChangesAsync();
 
-        var token = tokens.Create(user);
-        return new AuthResponse(token.Token, token.ExpiresAt, user.Id, user.Username, user.DisplayName(), user.PhotoPath);
+        return await IssueAsync(user);
     }
+
+    public async Task<AuthResponse> RefreshAsync(string refreshToken)
+    {
+        var hash = tokens.HashRefreshToken(refreshToken);
+        var stored = await db.RefreshTokens.Include(t => t.User)
+            .FirstOrDefaultAsync(t => t.TokenHash == hash)
+            ?? throw AppException.Unauthorized("Refresh token tidak valid");
+
+        if (stored.RevokedAt is not null)
+        {
+            await RevokeAllAsync(stored.UserId);
+            throw AppException.Unauthorized("Refresh token tidak valid");
+        }
+        if (stored.ExpiresAt <= DateTime.UtcNow)
+            throw AppException.Unauthorized("Refresh token kedaluwarsa");
+
+        var rotated = tokens.CreateRefreshToken();
+        stored.RevokedAt = DateTime.UtcNow;
+        stored.ReplacedByTokenHash = tokens.HashRefreshToken(rotated);
+
+        var user = stored.User;
+        var access = tokens.Create(user);
+        db.RefreshTokens.Add(BuildRefreshToken(user.Id, rotated));
+        await db.SaveChangesAsync();
+
+        return BuildResponse(access, rotated, user);
+    }
+
+    public async Task LogoutAsync(string refreshToken)
+    {
+        var hash = tokens.HashRefreshToken(refreshToken);
+        var stored = await db.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == hash);
+        if (stored is null || stored.RevokedAt is not null) return;
+
+        stored.RevokedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+    }
+
+    private async Task<AuthResponse> IssueAsync(User user)
+    {
+        var access = tokens.Create(user);
+        var refresh = tokens.CreateRefreshToken();
+        db.RefreshTokens.Add(BuildRefreshToken(user.Id, refresh));
+        await db.SaveChangesAsync();
+        return BuildResponse(access, refresh, user);
+    }
+
+    private async Task RevokeAllAsync(int userId)
+    {
+        var active = await db.RefreshTokens
+            .Where(t => t.UserId == userId && t.RevokedAt == null)
+            .ToListAsync();
+        var now = DateTime.UtcNow;
+        foreach (var token in active) token.RevokedAt = now;
+        await db.SaveChangesAsync();
+    }
+
+    private RefreshToken BuildRefreshToken(int userId, string rawToken) => new()
+    {
+        UserId = userId,
+        TokenHash = tokens.HashRefreshToken(rawToken),
+        CreatedAt = DateTime.UtcNow,
+        ExpiresAt = DateTime.UtcNow.AddDays(options.Value.RefreshTokenDays)
+    };
+
+    private static AuthResponse BuildResponse(TokenResult access, string refresh, User user) =>
+        new(access.Token, access.ExpiresAt, refresh, user.Id, user.Username, user.DisplayName(), user.PhotoPath);
 
     private static void ValidateBirthDate(DateOnly birthDate)
     {

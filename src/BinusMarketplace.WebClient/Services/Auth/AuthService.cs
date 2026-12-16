@@ -18,5 +18,19 @@ public sealed class AuthService(IApiClient api, IAuthSession session) : IAuthSer
     public Task RegisterAsync(RegisterRequest request) =>
         api.SendAsync(HttpMethod.Post, $"{Base}/register", JsonContent.Create(request));
 
-    public Task LogoutAsync() => session.SignOutAsync();
+    public async Task LogoutAsync()
+    {
+        if (session.Current?.RefreshToken is { Length: > 0 } refresh)
+        {
+            try
+            {
+                await api.SendAsync(HttpMethod.Post, $"{Base}/logout", JsonContent.Create(new RefreshRequest(refresh)));
+            }
+            catch (ApiException)
+            {
+            }
+        }
+
+        await session.SignOutAsync();
+    }
 }

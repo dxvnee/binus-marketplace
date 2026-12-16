@@ -14,7 +14,7 @@ public sealed class AuthSession(ISessionStore store) : IAuthSession
     private async Task LoadAsync()
     {
         var saved = await store.LoadAsync();
-        if (saved is { IsExpired: false }) Current = saved;
+        if (saved is { IsUsable: true }) Current = saved;
         else if (saved is not null) await store.ClearAsync();
     }
 

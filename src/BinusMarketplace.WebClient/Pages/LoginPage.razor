@@ -41,7 +41,7 @@
     protected override async Task OnInitializedAsync()
     {
         await Session.InitializeAsync();
-        if (Session.Current is { IsExpired: false }) Nav.NavigateTo(Routes.Home);
+        if (Session.Current is { IsUsable: true }) Nav.NavigateTo(Routes.Home);
     }
 
     private async Task LoginAsync()

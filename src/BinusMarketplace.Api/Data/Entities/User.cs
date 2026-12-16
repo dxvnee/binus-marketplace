@@ -18,4 +18,5 @@ public class User
     public DateTime CreatedAt { get; set; }
 
     public ICollection<Product> Products { get; set; } = new List<Product>();
+    public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
 }
