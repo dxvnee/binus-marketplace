@@ -41,7 +41,7 @@
                 </div>
             }
 
-            <ImageGallery @key="_product.Id" Images="_product.Images" />
+            <ImageGallery @key="@($"gallery-{_product.Id}")" Images="_product.Images" />
 
             <h1 class="product-title">@_product.Name @(_product.IsSold ? "(SOLD)" : "")</h1>
             <div class="product-price">@CurrencyFormatter.Format(_product.Price)</div>
@@ -58,7 +58,7 @@
                 </div>
             }
 
-            <CommentSection @key="_product.Id" ProductId="_product.Id" IsOwner="_product.IsOwner" />
+            <CommentSection @key="@($"comments-{_product.Id}")" ProductId="_product.Id" IsOwner="_product.IsOwner" />
         </div>
     }
 </div>
