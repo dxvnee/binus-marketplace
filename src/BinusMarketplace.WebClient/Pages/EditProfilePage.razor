@@ -135,12 +135,12 @@
 
     private async Task UploadPhotoAsync(InputFileChangeEventArgs e)
     {
-        _photoError = ImageRules.Validate(e.File, AppRules.MaxProfilePhotoBytes);
+        _photoError = ImageRules.Validate(e.File, AppConstants.MaxProfilePhotoBytes);
         if (_photoError is not null) return;
 
         try
         {
-            var photo = await BrowserFiles.ReadAsync(e.File, AppRules.MaxProfilePhotoBytes);
+            var photo = await BrowserFiles.ReadAsync(e.File, AppConstants.MaxProfilePhotoBytes);
             _photoUrl = await Profiles.UploadPhotoAsync(photo);
             await Session.UpdatePhotoAsync(_photoUrl);
             Toast.Success("Foto profil berhasil diperbarui");

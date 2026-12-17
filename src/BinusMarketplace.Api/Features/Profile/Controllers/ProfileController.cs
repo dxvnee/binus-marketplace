@@ -1,5 +1,3 @@
-using BinusMarketplace.Api.Features.Profile.DTOs;
-using BinusMarketplace.Api.Features.Profile.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,11 +25,11 @@ public class ProfileController(IProfileService profile) : ControllerBase
     }
 
     [HttpPost("photo")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PhotoUploadResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> UploadPhoto(IFormFile file) =>
-        Ok(new { photoUrl = await profile.UploadPhotoAsync(file) });
+    public async Task<ActionResult<PhotoUploadResult>> UploadPhoto(IFormFile file) =>
+        Ok(new PhotoUploadResult(await profile.UploadPhotoAsync(file)));
 
     [HttpPut("password")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

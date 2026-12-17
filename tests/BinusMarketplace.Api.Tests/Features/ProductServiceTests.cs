@@ -5,6 +5,7 @@ using BinusMarketplace.Api.Features.Products.DTOs;
 using BinusMarketplace.Api.Features.Products.Services;
 using BinusMarketplace.Api.Infrastructure;
 using BinusMarketplace.Api.Tests.Support;
+using BinusMarketplace.Shared;
 
 namespace BinusMarketplace.Api.Tests.Features;
 

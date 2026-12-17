@@ -1,5 +1,4 @@
 using BinusMarketplace.Api.Data.Entities;
-using BinusMarketplace.Api.Features.Notifications.DTOs;
 
 namespace BinusMarketplace.Api.Features.Notifications.Services;
 

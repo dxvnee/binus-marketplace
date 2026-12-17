@@ -1,10 +1,11 @@
 using BinusMarketplace.Api.Common;
 using BinusMarketplace.Api.Data;
 using BinusMarketplace.Api.Data.Entities;
-using BinusMarketplace.Api.Features.Auth.DTOs;
 using BinusMarketplace.Api.Features.Auth.Services;
 using BinusMarketplace.Api.Infrastructure;
 using BinusMarketplace.Api.Tests.Support;
+using BinusMarketplace.Shared;
+using Microsoft.Extensions.Options;
 
 namespace BinusMarketplace.Api.Tests.Features;
 
@@ -12,7 +13,8 @@ public class AuthServiceTests
 {
     private readonly Pbkdf2PasswordHasher _hasher = new();
 
-    private AuthService CreateSut(AppDbContext db) => new(db, _hasher, new StubTokenService());
+    private AuthService CreateSut(AppDbContext db) =>
+        new(db, _hasher, new StubTokenService(), Options.Create(new JwtSettings { RefreshTokenDays = 7 }));
 
     private static RegisterRequest ValidRegister(string username = "budi") => new()
     {
@@ -97,8 +99,9 @@ public class AuthServiceTests
 
         var result = await sut.LoginAsync(new LoginRequest { Username = "budi", Password = "Rahasia123!" });
 
-        Assert.Equal("stub-token", result.Token);
-        Assert.Equal("budi", result.Username);
+        Assert.Equal("stub-token", result.Response.Token);
+        Assert.Equal("budi", result.Response.Username);
+        Assert.False(string.IsNullOrWhiteSpace(result.RefreshToken));
     }
 
     [Fact]
@@ -167,5 +170,9 @@ public class AuthServiceTests
     private sealed class StubTokenService : ITokenService
     {
         public TokenResult Create(User user) => new("stub-token", DateTime.UtcNow.AddHours(1));
+
+        public string CreateRefreshToken() => Guid.NewGuid().ToString("N");
+
+        public string HashRefreshToken(string token) => $"hash:{token}";
     }
 }

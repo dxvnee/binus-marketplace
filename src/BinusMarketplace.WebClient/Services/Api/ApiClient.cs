@@ -4,15 +4,13 @@ using System.Text.Json;
 using BinusMarketplace.WebClient.Helpers;
 using BinusMarketplace.WebClient.Models;
 using BinusMarketplace.WebClient.Services.Auth;
+using Microsoft.AspNetCore.Components.WebAssembly.Http;
 
 namespace BinusMarketplace.WebClient.Services.Api;
 
-public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClient
+public sealed class ApiClient(HttpClient http, IAuthSession session, ILogger<ApiClient> logger) : IApiClient
 {
-    private const string AuthBase = "api/v1/auth";
     private static readonly TimeSpan RefreshThreshold = TimeSpan.FromMinutes(2);
-
-    private Task<string?>? _refreshTask;
 
     public Task<T> GetAsync<T>(string url) => SendAsync<T>(HttpMethod.Get, url);
 
@@ -32,6 +30,7 @@ public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClien
         var token = await ResolveTokenAsync();
 
         using var request = new HttpRequestMessage(method, url) { Content = content };
+        request.SetBrowserRequestCredentials(BrowserRequestCredentials.Include);
         if (token is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
         HttpResponseMessage response;
@@ -59,42 +58,12 @@ public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClien
 
         var current = session.Current;
         if (current is null) return null;
-        if (string.IsNullOrEmpty(current.RefreshToken)) return current.Token;
         if (current.ExpiresAt.AsUtc() > DateTime.UtcNow + RefreshThreshold) return current.Token;
 
-        _refreshTask ??= RefreshAsync();
-        var refreshed = await _refreshTask;
-        _refreshTask = null;
-        return refreshed ?? session.Current?.Token;
+        return await session.RefreshAsync() ?? session.Current?.Token;
     }
 
-    private async Task<string?> RefreshAsync()
-    {
-        var current = session.Current;
-        if (current?.RefreshToken is not { Length: > 0 } refresh) return null;
-
-        try
-        {
-            using var request = new HttpRequestMessage(HttpMethod.Post, $"{AuthBase}/refresh")
-            {
-                Content = JsonContent.Create(new RefreshRequest(refresh))
-            };
-            using var response = await http.SendAsync(request);
-            if (!response.IsSuccessStatusCode) return null;
-
-            var refreshed = await response.Content.ReadFromJsonAsync<UserSession>();
-            if (refreshed is null) return null;
-
-            await session.SignInAsync(refreshed);
-            return refreshed.Token;
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or NotSupportedException)
-        {
-            return null;
-        }
-    }
-
-    private static async Task<T> ReadBodyAsync<T>(HttpResponseMessage response)
+    private async Task<T> ReadBodyAsync<T>(HttpResponseMessage response)
     {
         try
         {
@@ -103,11 +72,13 @@ public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClien
         }
         catch (Exception ex) when (ex is JsonException or NotSupportedException)
         {
+            logger.LogError(ex, "Gagal membaca body respons {Status} dari {Url}",
+                (int)response.StatusCode, response.RequestMessage?.RequestUri);
             throw new ApiException((int)response.StatusCode, Messages.ServerError);
         }
     }
 
-    private static async Task<ApiException> ReadErrorAsync(HttpResponseMessage response)
+    private async Task<ApiException> ReadErrorAsync(HttpResponseMessage response)
     {
         var status = (int)response.StatusCode;
         try
@@ -117,6 +88,7 @@ public sealed class ApiClient(HttpClient http, IAuthSession session) : IApiClien
         }
         catch (Exception ex) when (ex is JsonException or NotSupportedException)
         {
+            logger.LogDebug(ex, "Respons error {Status} tidak memakai format ProblemDetails", status);
         }
         return new ApiException(status, DefaultMessage(status));
     }

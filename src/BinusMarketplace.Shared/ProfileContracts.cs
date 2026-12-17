@@ -1,6 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace BinusMarketplace.Api.Features.Profile.DTOs;
+namespace BinusMarketplace.Shared;
+
+public record ProfileDto(
+    string Username, string FirstName, string LastName, string PhoneNumber,
+    string Address, DateOnly BirthDate, string Gender, string? PhotoUrl);
 
 public class UpdateProfileRequest
 {
@@ -19,4 +23,16 @@ public class UpdateProfileRequest
     [Required(ErrorMessage = "Address wajib diisi")]
     [StringLength(255, ErrorMessage = "Address maksimal 255 karakter")]
     public string Address { get; set; } = "";
+}
+
+public class ChangePasswordRequest
+{
+    [Required(ErrorMessage = "Current Password wajib diisi")]
+    public string CurrentPassword { get; set; } = "";
+
+    [Required(ErrorMessage = "New Password wajib diisi")]
+    public string NewPassword { get; set; } = "";
+
+    [Required(ErrorMessage = "Confirm New Password wajib diisi")]
+    public string ConfirmNewPassword { get; set; } = "";
 }

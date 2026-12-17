@@ -1,5 +1,4 @@
 using BinusMarketplace.Api.Data.Entities;
-using BinusMarketplace.Api.Features.Profile.DTOs;
 
 namespace BinusMarketplace.Api.Features.Profile.Services;
 

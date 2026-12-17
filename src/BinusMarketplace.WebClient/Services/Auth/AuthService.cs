@@ -4,15 +4,16 @@ using BinusMarketplace.WebClient.Services.Api;
 
 namespace BinusMarketplace.WebClient.Services.Auth;
 
-public sealed class AuthService(IApiClient api, IAuthSession session) : IAuthService
+public sealed class AuthService(IApiClient api, IAuthSession session, ILogger<AuthService> logger) : IAuthService
 {
     private const string Base = "api/v1/auth";
 
     public async Task LoginAsync(string username, string password)
     {
-        var result = await api.SendAsync<UserSession>(
-            HttpMethod.Post, $"{Base}/login", JsonContent.Create(new LoginRequest(username, password)));
-        await session.SignInAsync(result);
+        var response = await api.SendAsync<AuthResponse>(
+            HttpMethod.Post, $"{Base}/login",
+            JsonContent.Create(new LoginRequest { Username = username, Password = password }));
+        await session.SignInAsync(UserSession.From(response));
     }
 
     public Task RegisterAsync(RegisterRequest request) =>
@@ -20,15 +21,13 @@ public sealed class AuthService(IApiClient api, IAuthSession session) : IAuthSer
 
     public async Task LogoutAsync()
     {
-        if (session.Current?.RefreshToken is { Length: > 0 } refresh)
+        try
         {
-            try
-            {
-                await api.SendAsync(HttpMethod.Post, $"{Base}/logout", JsonContent.Create(new RefreshRequest(refresh)));
-            }
-            catch (ApiException)
-            {
-            }
+            await api.SendAsync(HttpMethod.Post, $"{Base}/logout");
+        }
+        catch (ApiException ex)
+        {
+            logger.LogWarning(ex, "Gagal revokasi sesi di server saat logout");
         }
 
         await session.SignOutAsync();

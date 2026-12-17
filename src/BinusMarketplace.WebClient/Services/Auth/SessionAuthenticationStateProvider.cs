@@ -19,12 +19,14 @@ public sealed class SessionAuthenticationStateProvider : AuthenticationStateProv
         await _session.InitializeAsync();
 
         if (_session.Current is not { } user) return Anonymous;
-        if (!user.IsUsable)
+
+        if (user.IsExpired && await _session.RefreshAsync() is null)
         {
             await _session.SignOutAsync();
             return Anonymous;
         }
 
+        user = _session.Current!;
         var identity = new ClaimsIdentity(
             [new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()), new Claim(ClaimTypes.Name, user.Username)],
             authenticationType: "jwt");

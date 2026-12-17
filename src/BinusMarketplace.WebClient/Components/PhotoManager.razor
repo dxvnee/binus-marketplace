@@ -1,3 +1,5 @@
+@inject ILogger<PhotoManager> Logger
+
 <div class="photo-grid">
     @foreach (var photo in Photos)
     {
@@ -8,7 +10,7 @@
         </div>
     }
 
-    @if (Photos.Count < AppRules.MaxProductImages)
+    @if (Photos.Count < AppConstants.MaxProductImages)
     {
         <label class="photo-add">
             + Add Photo
@@ -32,7 +34,7 @@
 
     private async Task AddAsync(InputFileChangeEventArgs e)
     {
-        var (files, error) = BrowserFiles.Validate(e, Photos.Count, AppRules.MaxProductImages, AppRules.MaxProductImageBytes);
+        var (files, error) = BrowserFiles.Validate(e, Photos.Count, AppConstants.MaxProductImages, AppConstants.MaxProductImageBytes);
         if (error is not null)
         {
             await OnError.InvokeAsync(error);
@@ -43,8 +45,8 @@
         {
             Photos.Add(new PhotoItem
             {
-                PreviewUrl = await BrowserFiles.PreviewAsync(file),
-                File = await BrowserFiles.ReadAsync(file, AppRules.MaxProductImageBytes)
+                PreviewUrl = await BrowserFiles.PreviewAsync(file, Logger),
+                File = await BrowserFiles.ReadAsync(file, AppConstants.MaxProductImageBytes)
             });
         }
         await OnError.InvokeAsync(null);

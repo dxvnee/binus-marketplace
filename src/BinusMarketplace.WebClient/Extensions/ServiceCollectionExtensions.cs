@@ -21,7 +21,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AssetUrl>();
 
         services.AddAuthorizationCore();
-        services.AddScoped<ISessionStore, LocalStorageSessionStore>();
+        services.AddScoped<ISessionRefresher, CookieSessionRefresher>();
         services.AddScoped<IAuthSession, AuthSession>();
         services.AddScoped<AuthenticationStateProvider, SessionAuthenticationStateProvider>();
 

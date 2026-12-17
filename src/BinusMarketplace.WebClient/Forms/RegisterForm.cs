@@ -5,7 +5,7 @@ namespace BinusMarketplace.WebClient.Forms;
 
 public class RegisterForm
 {
-    public static readonly string[] Genders = ["Male", "Female"];
+    public static readonly string[] Genders = AppConstants.Genders;
 
     public string Username { get; set; } = "";
     public string FirstName { get; set; } = "";
@@ -34,13 +34,22 @@ public class RegisterForm
 
         if (BirthDate is not { } birth) errors.Add(nameof(BirthDate), "Tanggal lahir wajib diisi");
         else if (birth > today) errors.Add(nameof(BirthDate), "Tanggal lahir tidak boleh di masa depan");
-        else if (birth > today.AddYears(-AppRules.MinAge))
-            errors.Add(nameof(BirthDate), $"Usia minimal untuk mendaftar adalah {AppRules.MinAge} tahun");
+        else if (birth > today.AddYears(-AppConstants.MinAge))
+            errors.Add(nameof(BirthDate), $"Usia minimal untuk mendaftar adalah {AppConstants.MinAge} tahun");
 
         return errors;
     }
 
-    public RegisterRequest ToRequest() => new(
-        Username.Trim(), FirstName.Trim(), LastName.Trim(), Password, ConfirmPassword,
-        BirthDate!.Value, Gender, PhoneNumber.Trim(), Address.Trim());
+    public RegisterRequest ToRequest() => new()
+    {
+        Username = Username.Trim(),
+        FirstName = FirstName.Trim(),
+        LastName = LastName.Trim(),
+        Password = Password,
+        ConfirmPassword = ConfirmPassword,
+        BirthDate = BirthDate!.Value,
+        Gender = Gender,
+        PhoneNumber = PhoneNumber.Trim(),
+        Address = Address.Trim()
+    };
 }

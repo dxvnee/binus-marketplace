@@ -4,7 +4,7 @@
     <h3>Comments</h3>
 
     <div class="comment-form">
-        <input class="input" type="text" maxlength="@AppRules.MaxCommentLength"
+        <input class="input" type="text" maxlength="@AppConstants.MaxCommentLength"
                placeholder="@(IsOwner ? "Reply to a comment..." : "Ask a question about this item...")"
                @bind="_text" @bind:event="oninput" @onkeydown="OnKeyDown" />
         <button type="button" class="btn btn-primary" disabled="@_busy" @onclick="PostAsync">@(IsOwner ? "Reply" : "Post")</button>
@@ -69,7 +69,7 @@
     private static string? Validate(string text) => text switch
     {
         "" => Messages.EmptyComment,
-        { Length: > AppRules.MaxCommentLength } => $"Komentar maksimal {AppRules.MaxCommentLength} karakter",
+        { Length: > AppConstants.MaxCommentLength } => $"Komentar maksimal {AppConstants.MaxCommentLength} karakter",
         _ => null
     };
 }

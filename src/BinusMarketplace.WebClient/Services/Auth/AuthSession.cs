@@ -2,9 +2,10 @@ using BinusMarketplace.WebClient.Models;
 
 namespace BinusMarketplace.WebClient.Services.Auth;
 
-public sealed class AuthSession(ISessionStore store) : IAuthSession
+public sealed class AuthSession(ISessionRefresher refresher) : IAuthSession
 {
     private Task? _initialization;
+    private Task<string?>? _refreshTask;
 
     public UserSession? Current { get; private set; }
     public event Action? Changed;
@@ -13,32 +14,50 @@ public sealed class AuthSession(ISessionStore store) : IAuthSession
 
     private async Task LoadAsync()
     {
-        var saved = await store.LoadAsync();
-        if (saved is { IsUsable: true }) Current = saved;
-        else if (saved is not null) await store.ClearAsync();
+        if (await RefreshAsync() is not null) Changed?.Invoke();
     }
 
-    public async Task SignInAsync(UserSession session)
+    public Task<string?> RefreshAsync()
+    {
+        if (_refreshTask is { IsCompleted: false }) return _refreshTask;
+
+        var task = PerformRefreshAsync();
+        _refreshTask = task;
+        return task;
+    }
+
+    private async Task<string?> PerformRefreshAsync()
+    {
+        var restored = await refresher.RefreshAsync();
+        if (restored is null) return null;
+
+        Current = restored;
+        Changed?.Invoke();
+        return restored.Token;
+    }
+
+    public Task SignInAsync(UserSession session)
     {
         _initialization = Task.CompletedTask;
         Current = session;
-        await store.SaveAsync(session);
         Changed?.Invoke();
+        return Task.CompletedTask;
     }
 
-    public async Task SignOutAsync()
+    public Task SignOutAsync()
     {
         _initialization = Task.CompletedTask;
         Current = null;
-        await store.ClearAsync();
         Changed?.Invoke();
+        return Task.CompletedTask;
     }
 
-    public async Task UpdatePhotoAsync(string? photoUrl)
+    public Task UpdatePhotoAsync(string? photoUrl)
     {
-        if (Current is null) return;
+        if (Current is null) return Task.CompletedTask;
+
         Current = Current with { PhotoUrl = photoUrl };
-        await store.SaveAsync(Current);
         Changed?.Invoke();
+        return Task.CompletedTask;
     }
 }

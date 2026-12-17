@@ -13,4 +13,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="8.0.11" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../BinusMarketplace.Shared/BinusMarketplace.Shared.csproj" />
+  </ItemGroup>
+
 </Project>

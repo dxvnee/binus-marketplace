@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-﻿namespace BinusMarketplace.Api.Features.Comments.DTOs;
+namespace BinusMarketplace.Shared;
 
 public class CreateCommentRequest
 {
@@ -10,3 +10,9 @@ public class CreateCommentRequest
 }
 
 public record CommentDto(int Id, int UserId, string Name, string Text, bool IsSeller, DateTime CreatedAt);
+
+public record NotificationDto(
+    int Id, string SenderName, string? SenderPhotoUrl, int ProductId,
+    string MessagePreview, DateTime CreatedAt, bool IsRead);
+
+public record NotificationListDto(int UnreadCount, List<NotificationDto> Items);

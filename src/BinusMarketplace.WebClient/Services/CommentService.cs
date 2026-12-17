@@ -11,5 +11,5 @@ public sealed class CommentService(IApiClient api) : ICommentService
     public Task<List<Comment>> GetAsync(int productId) => api.GetAsync<List<Comment>>(Url(productId));
 
     public Task<Comment> AddAsync(int productId, string text) =>
-        api.SendAsync<Comment>(HttpMethod.Post, Url(productId), JsonContent.Create(new CreateCommentRequest(text)));
+        api.SendAsync<Comment>(HttpMethod.Post, Url(productId), JsonContent.Create(new CreateCommentRequest { Text = text }));
 }

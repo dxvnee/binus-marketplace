@@ -1,4 +1,5 @@
 global using BinusMarketplace.Api.Common;
+global using BinusMarketplace.Shared;
 global using BinusMarketplace.Api.Data;
 global using BinusMarketplace.Api.Infrastructure;
 global using BinusMarketplace.Api.Features.Auth.Services;

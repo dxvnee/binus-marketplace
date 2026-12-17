@@ -31,13 +31,13 @@ public class ProductsController(IProductService products) : ControllerBase
         Ok(await products.GetByIdAsync(id));
 
     [HttpPost]
-    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(CreatedProduct), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Create([FromForm] CreateProductRequest request)
     {
         var id = await products.CreateAsync(request);
-        return CreatedAtAction(nameof(GetById), new { id }, new { id });
+        return CreatedAtAction(nameof(GetById), new { id }, new CreatedProduct(id));
     }
 
     [HttpPut("{id:int}")]

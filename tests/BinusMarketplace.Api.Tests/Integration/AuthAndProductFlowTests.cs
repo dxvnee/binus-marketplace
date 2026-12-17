@@ -2,8 +2,8 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using BinusMarketplace.Api.Features.Auth.DTOs;
 using BinusMarketplace.Api.Tests.Support;
+using BinusMarketplace.Shared;
 
 namespace BinusMarketplace.Api.Tests.Integration;
 

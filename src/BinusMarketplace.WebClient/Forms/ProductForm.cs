@@ -23,14 +23,14 @@ public class ProductForm
     {
         var errors = new FieldErrors()
             .Require(nameof(Name), Name, "Item Name")
-            .MaxLength(nameof(Name), Name, AppRules.MaxProductNameLength, "Item Name")
+            .MaxLength(nameof(Name), Name, AppConstants.MaxProductNameLength, "Item Name")
             .Require(nameof(Description), Description, "Description")
-            .MaxLength(nameof(Description), Description, AppRules.MaxDescriptionLength, "Description");
+            .MaxLength(nameof(Description), Description, AppConstants.MaxDescriptionLength, "Description");
 
         ValidatePrice(errors);
 
         if (photoCount < 1) errors.Add(PhotosField, "Minimal 1 foto");
-        else if (photoCount > AppRules.MaxProductImages) errors.Add(PhotosField, $"Maksimal {AppRules.MaxProductImages} foto");
+        else if (photoCount > AppConstants.MaxProductImages) errors.Add(PhotosField, $"Maksimal {AppConstants.MaxProductImages} foto");
 
         return errors;
     }
@@ -44,7 +44,7 @@ public class ProductForm
         if (string.IsNullOrWhiteSpace(PriceText)) { errors.Add(field, "Price wajib diisi"); return; }
         if (!PriceText.All(char.IsAsciiDigit)) { errors.Add(field, "Price hanya boleh berisi angka (tanpa titik atau koma)"); return; }
 
-        if (!decimal.TryParse(PriceText, NumberStyles.None, CultureInfo.InvariantCulture, out var price) || price > AppRules.MaxPrice)
+        if (!decimal.TryParse(PriceText, NumberStyles.None, CultureInfo.InvariantCulture, out var price) || price > AppConstants.MaxPrice)
             errors.Add(field, "Price terlalu besar");
         else if (price <= 0)
             errors.Add(field, "Price harus lebih besar dari 0");

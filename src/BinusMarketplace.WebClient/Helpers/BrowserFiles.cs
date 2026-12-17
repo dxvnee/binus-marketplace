@@ -13,17 +13,18 @@ public static class BrowserFiles
         return new UploadFile(file.Name, ImageRules.ContentTypeOf(file.Name), buffer.ToArray());
     }
 
-    public static async Task<string?> PreviewAsync(IBrowserFile file)
+    public static async Task<string?> PreviewAsync(IBrowserFile file, ILogger logger)
     {
         try
         {
             var type = ImageRules.ContentTypeOf(file.Name);
-            var small = await file.RequestImageFileAsync(type, AppRules.PreviewSize, AppRules.PreviewSize);
-            var upload = await ReadAsync(small, AppRules.MaxProductImageBytes);
+            var small = await file.RequestImageFileAsync(type, AppConstants.PreviewSize, AppConstants.PreviewSize);
+            var upload = await ReadAsync(small, AppConstants.MaxProductImageBytes);
             return $"data:{type};base64,{Convert.ToBase64String(upload.Content)}";
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            logger.LogWarning(ex, "Gagal membuat pratinjau untuk {FileName}", file.Name);
             return null;
         }
     }

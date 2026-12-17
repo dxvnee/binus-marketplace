@@ -1,4 +1,4 @@
-﻿namespace BinusMarketplace.Api.Common;
+﻿﻿namespace BinusMarketplace.Api.Common;
 
 public class AppException(int statusCode, string message) : Exception(message)
 {

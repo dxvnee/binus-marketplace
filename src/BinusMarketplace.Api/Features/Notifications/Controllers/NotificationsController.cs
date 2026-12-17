@@ -1,5 +1,4 @@
 using Asp.Versioning;
-using BinusMarketplace.Api.Features.Notifications.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

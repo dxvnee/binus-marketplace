@@ -8,6 +8,7 @@ public interface IAuthSession
     event Action? Changed;
 
     Task InitializeAsync();
+    Task<string?> RefreshAsync();
     Task SignInAsync(UserSession session);
     Task SignOutAsync();
     Task UpdatePhotoAsync(string? photoUrl);

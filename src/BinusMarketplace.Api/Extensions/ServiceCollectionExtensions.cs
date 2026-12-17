@@ -111,6 +111,7 @@ public static class ServiceCollectionExtensions
             ?? throw new InvalidOperationException("Konfigurasi Jwt belum ditemukan.");
 
         s.Configure<JwtSettings>(config.GetSection("Jwt"));
+        s.Configure<AuthCookieSettings>(config.GetSection(AuthCookieSettings.SectionName));
         s.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
         {
             o.TokenValidationParameters = new TokenValidationParameters
@@ -136,6 +137,7 @@ public static class ServiceCollectionExtensions
             .WithOrigins(origins)
             .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
             .WithHeaders("Content-Type", "Authorization")
+            .AllowCredentials()
             .SetPreflightMaxAge(TimeSpan.FromHours(1))));
         return s;
     }

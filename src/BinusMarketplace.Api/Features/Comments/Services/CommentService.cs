@@ -1,5 +1,4 @@
 using BinusMarketplace.Api.Data.Entities;
-using BinusMarketplace.Api.Features.Comments.DTOs;
 using BinusMarketplace.Api.Features.Notifications.Services;
 
 namespace BinusMarketplace.Api.Features.Comments.Services;

@@ -37,7 +37,7 @@
             <div class="field">
                 <label for="description">Description</label>
                 <textarea id="description" class="input @_errors.InvalidClass(nameof(ProductForm.Description))" rows="5"
-                          maxlength="@AppRules.MaxDescriptionLength"
+                          maxlength="@AppConstants.MaxDescriptionLength"
                           placeholder="Describe the item's condition, features, etc." @bind="_form.Description"></textarea>
                 <FieldError Message="@_errors[nameof(ProductForm.Description)]" />
             </div>
@@ -57,14 +57,14 @@
     {
         _photos = [];
 
-        var (files, error) = BrowserFiles.Validate(e, 0, AppRules.MaxProductImages, AppRules.MaxProductImageBytes);
+        var (files, error) = BrowserFiles.Validate(e, 0, AppConstants.MaxProductImages, AppConstants.MaxProductImageBytes);
         if (error is not null)
         {
             _errors.Set(ProductForm.PhotosField, error);
             return;
         }
 
-        foreach (var file in files) _photos.Add(await BrowserFiles.ReadAsync(file, AppRules.MaxProductImageBytes));
+        foreach (var file in files) _photos.Add(await BrowserFiles.ReadAsync(file, AppConstants.MaxProductImageBytes));
         _errors.Set(ProductForm.PhotosField, null);
     }
 

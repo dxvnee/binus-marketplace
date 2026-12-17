@@ -1,19 +1,6 @@
 namespace BinusMarketplace.WebClient.Models;
 
-public record ProductQuery(string? Search, int Page, int PageSize);
-public record PagedResult<T>(List<T> Items, int Page, int PageSize, int TotalItems, int TotalPages);
-
-public record ProductListItem(int Id, string Name, decimal Price, string? ThumbnailUrl, bool IsSold);
-public record ProductImage(int Id, string Url);
-public record SellerInfo(int Id, string Name, string? PhotoUrl, DateTime? LastActiveAt);
-
-public record ProductDetail(
-    int Id, string Name, decimal Price, string Description, bool IsSold, bool IsOwner,
-    List<ProductImage> Images, SellerInfo? Seller);
-
 public record ProductInput(string Name, decimal Price, string Description);
-
-public record CreatedProduct(int Id);
 
 public class PhotoItem
 {

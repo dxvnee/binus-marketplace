@@ -1,5 +1,4 @@
 using BinusMarketplace.Api.Data.Entities;
-using BinusMarketplace.Api.Features.Auth.DTOs;
 using Microsoft.Extensions.Options;
 
 namespace BinusMarketplace.Api.Features.Auth.Services;
@@ -45,7 +44,7 @@ public class AuthService(
         }
     }
 
-    public async Task<AuthResponse> LoginAsync(LoginRequest r)
+    public async Task<AuthResult> LoginAsync(LoginRequest r)
     {
         var username = r.Username.Trim();
         var user = await db.Users.FirstOrDefaultAsync(u => u.Username == username)
@@ -75,7 +74,7 @@ public class AuthService(
         return await IssueAsync(user);
     }
 
-    public async Task<AuthResponse> RefreshAsync(string refreshToken)
+    public async Task<AuthResult> RefreshAsync(string refreshToken)
     {
         var hash = tokens.HashRefreshToken(refreshToken);
         var stored = await db.RefreshTokens.Include(t => t.User)
@@ -99,7 +98,7 @@ public class AuthService(
         db.RefreshTokens.Add(BuildRefreshToken(user.Id, rotated));
         await db.SaveChangesAsync();
 
-        return BuildResponse(access, rotated, user);
+        return BuildResult(access, rotated, user);
     }
 
     public async Task LogoutAsync(string refreshToken)
@@ -112,13 +111,13 @@ public class AuthService(
         await db.SaveChangesAsync();
     }
 
-    private async Task<AuthResponse> IssueAsync(User user)
+    private async Task<AuthResult> IssueAsync(User user)
     {
         var access = tokens.Create(user);
         var refresh = tokens.CreateRefreshToken();
         db.RefreshTokens.Add(BuildRefreshToken(user.Id, refresh));
         await db.SaveChangesAsync();
-        return BuildResponse(access, refresh, user);
+        return BuildResult(access, refresh, user);
     }
 
     private async Task RevokeAllAsync(int userId)
@@ -139,8 +138,10 @@ public class AuthService(
         ExpiresAt = DateTime.UtcNow.AddDays(options.Value.RefreshTokenDays)
     };
 
-    private static AuthResponse BuildResponse(TokenResult access, string refresh, User user) =>
-        new(access.Token, access.ExpiresAt, refresh, user.Id, user.Username, user.DisplayName(), user.PhotoPath);
+    private static AuthResult BuildResult(TokenResult access, string refresh, User user) =>
+        new(
+            new AuthResponse(access.Token, access.ExpiresAt, user.Id, user.Username, user.DisplayName(), user.PhotoPath),
+            refresh);
 
     private static void ValidateBirthDate(DateOnly birthDate)
     {

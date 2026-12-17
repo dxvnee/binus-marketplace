@@ -51,7 +51,7 @@
         _error = null;
         try
         {
-            _result = await Loader(new ProductQuery((_search ?? "").Trim(), page, AppRules.ProductPageSize));
+            _result = await Loader(new ProductQuery { Search = (_search ?? "").Trim(), Page = page, PageSize = AppConstants.ProductPageSize });
         }
         catch (ApiException ex)
         {

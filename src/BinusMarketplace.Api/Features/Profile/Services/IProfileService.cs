@@ -1,6 +1,4 @@
-﻿﻿﻿using BinusMarketplace.Api.Features.Profile.DTOs;
-
-namespace BinusMarketplace.Api.Features.Profile.Services;
+﻿﻿﻿﻿namespace BinusMarketplace.Api.Features.Profile.Services;
 
 public interface IProfileService
 {

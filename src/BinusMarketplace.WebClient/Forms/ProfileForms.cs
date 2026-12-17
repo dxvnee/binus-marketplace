@@ -22,9 +22,13 @@ public class ProfileForm
         .Digits(nameof(PhoneNumber), PhoneNumber, "Phone Number")
         .Require(nameof(Address), Address, "Address");
 
-    public UpdateProfileRequest ToRequest() => new(
-        FirstName.Trim(), string.IsNullOrWhiteSpace(LastName) ? null : LastName.Trim(),
-        PhoneNumber.Trim(), Address.Trim());
+    public UpdateProfileRequest ToRequest() => new()
+    {
+        FirstName = FirstName.Trim(),
+        LastName = string.IsNullOrWhiteSpace(LastName) ? null : LastName.Trim(),
+        PhoneNumber = PhoneNumber.Trim(),
+        Address = Address.Trim()
+    };
 }
 
 public class PasswordForm
@@ -44,5 +48,10 @@ public class PasswordForm
         return errors;
     }
 
-    public ChangePasswordRequest ToRequest() => new(CurrentPassword, NewPassword, ConfirmNewPassword);
+    public ChangePasswordRequest ToRequest() => new()
+    {
+        CurrentPassword = CurrentPassword,
+        NewPassword = NewPassword,
+        ConfirmNewPassword = ConfirmNewPassword
+    };
 }

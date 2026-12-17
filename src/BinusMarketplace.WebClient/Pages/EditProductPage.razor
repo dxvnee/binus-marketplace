@@ -43,7 +43,7 @@
                 <div class="field">
                     <label for="description">Description</label>
                     <textarea id="description" class="input @_errors.InvalidClass(nameof(ProductForm.Description))" rows="8"
-                              maxlength="@AppRules.MaxDescriptionLength" @bind="_form.Description"></textarea>
+                              maxlength="@AppConstants.MaxDescriptionLength" @bind="_form.Description"></textarea>
                     <FieldError Message="@_errors[nameof(ProductForm.Description)]" />
                 </div>
 

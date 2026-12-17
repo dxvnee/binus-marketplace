@@ -1,5 +1,3 @@
-using BinusMarketplace.Api.Features.Comments.DTOs;
-
 namespace BinusMarketplace.Api.Features.Comments.Services;
 
 public interface ICommentService
